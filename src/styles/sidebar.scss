@@ -18,7 +18,7 @@
     left: 0;
     z-index: 1001;
     overflow: hidden;
-    background: $blue;
+    background: $gray;
 
     // reset element-ui css
     .horizontal-collapse-transition {
@@ -27,7 +27,8 @@
 
     .scrollbar-wrapper {
       overflow-x: hidden !important;
-        background: url('~@/assets/common/leftnavBg.png') no-repeat 0 100%;
+      margin-top: 15px;
+        // background: url('~@/assets/common/leftnavBg.png') no-repeat 0 100%;
     }
 
     .el-scrollbar__bar.is-vertical {
@@ -55,6 +56,7 @@
     }
 
     .svg-icon {
+      margin-left: 40px;
       margin-right: 16px;
     }
 
@@ -96,9 +98,9 @@
     .el-submenu__title {
       &:hover {
         // background-color: $menuHover !important;
-        background: linear-gradient(90deg,#1E3CAE
-        3.89%,  #001529
-        100%);
+        // background: linear-gradient(90deg,#1E3CAE
+        // 3.89%,  #001529
+        // 100%);
       }
     }
 

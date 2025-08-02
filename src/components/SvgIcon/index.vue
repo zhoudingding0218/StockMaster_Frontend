@@ -47,10 +47,10 @@ export default {
 
 <style scoped>
 .svg-icon {
-  width: 1em;
-  height: 1em;
+  width: 0.9em;
+  height: 0.9em;
   vertical-align: -0.15em;
-  fill: currentColor;
+  fill: rgb(11, 11, 46);
   overflow: hidden;
 }
 

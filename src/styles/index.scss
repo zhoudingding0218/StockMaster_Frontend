@@ -12,6 +12,12 @@ body {
   font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif;
 }
 
+.el-tooltip__popper.is-dark {
+  background-color: $gray !important;
+  border-radius: 4px !important;
+}
+
+
 label {
   font-weight: 700;
 }
@@ -65,7 +71,7 @@ div:focus {
   background: #f5f6f8;
   min-height: calc(100vh - 80px);
   .app-container {
-    background-color: #fff;
+    background-color: #f5f6f8;
     .app-tools {
       padding: 10px;
     }

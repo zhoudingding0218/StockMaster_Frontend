@@ -1,7 +1,6 @@
 <template>
   <div class="login-container">
     <div class="background" />
-    
     <div class="form">
       <el-card shadow="never" class="login-card">
         <!--LoginForm-->
@@ -14,7 +13,7 @@
             <el-input v-model="loginForm.password" show-password />
           </el-form-item>
           <el-form-item class="forgot-password">
-            <a class="link" @click.prevent="ResetPassword">Forgotten your password?</a>
+            <a class="link" @click="ResetPassword">Forgotten your password?</a>
           </el-form-item>
           <el-form-item>
             <el-button style="width:350px" type="primary" @click="login">LogIn</el-button>
@@ -31,7 +30,7 @@ export default {
     return {
       loginForm: {
         email: process.env.NODE_ENV === 'development' ? '2937363z@student.gla.ac.uk' : '',
-        password: process.env.NODE_ENV === 'development' ? '123456' : '',
+        password: process.env.NODE_ENV === 'development' ? '123456' : ''
       },
       loginRules: {
         email: [{
@@ -57,7 +56,6 @@ export default {
       })
     },
     ResetPassword() {
-      console.log("click.....")
       this.$router.push('/resetPassword')
     }
   }
@@ -67,7 +65,6 @@ export default {
 .login-container {
   display: flex;
   height: 100vh;
-  
   .background {
     background: url(../../assets/common/background.png) no-repeat center / cover;
     width: 100%;
@@ -79,12 +76,12 @@ export default {
     .logo {
       width:150px;
       height: 60px;
-      margin: 0 auto 0; 
+      margin: 0 auto 0;
       background: url(../../assets/common/logo.png) no-repeat center / contain;
     }
     .forgot-password {
       display: flex;
-      justify-content: flex-end; 
+      justify-content: flex-end;
       margin-bottom: 5px;
       .link{
         color:blue;

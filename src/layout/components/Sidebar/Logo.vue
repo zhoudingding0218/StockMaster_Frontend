@@ -2,7 +2,8 @@
   <div class="sidebar-logo-container" :class="{'collapse':collapse}">
     <transition name="sidebarLogoFade">
       <router-link key="collapse" class="sidebar-logo-link" to="/">
-        <img src="@/assets/common/logo.png" class="sidebar-logo">
+        <!-- <img src="@/assets/common/logo.png" class="sidebar-logo"> -->
+        <img :src="collapse ? require('@/assets/common/logo-collapse.png') : require('@/assets/common/logo.png')" class="sidebar-logo">
       </router-link>
     </transition>
   </div>
@@ -43,6 +44,7 @@ export default {
   line-height: 50px;
   text-align: center;
   overflow: hidden;
+  margin-top: 10px;
 
   & .sidebar-logo-link {
     height: 100%;
@@ -69,8 +71,8 @@ export default {
   &.collapse {
     .sidebar-logo {
       margin-right: 0px;
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 20px;
     }
   }
 }
