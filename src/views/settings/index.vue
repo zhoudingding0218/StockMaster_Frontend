@@ -8,23 +8,27 @@
         <div class="form-container">
           <el-form :inline="true" :model="queryParams" >
             <el-form-item label="User Name:" label-width="100px">
-              <el-input v-model="queryParams.name" style="width: 200px" />
+              <el-input v-model="queryParams.username" style="width: 200px" />
             </el-form-item>
             <el-form-item>
-              <el-button type="info" @click="getProductList">Search</el-button>
+              <el-button type="info" @click="getUserList">Search</el-button>
             </el-form-item>
           </el-form>
           <el-button type="info" class="add-btn" @click="DialogVisible=true,title='Add User'">+Add</el-button>
         </div>
         <el-table :data="userList">
-          <el-table-column prop="name" label="User Name" align="center" />
-          <el-table-column prop="email" label="Email" align="center" />
-          <el-table-column prop="role" label="Role" align="center" />
-          <el-table-column prop="permission" label="Permission" align="center" />
+          <el-table-column prop="username" label="User Name" align="center" width="120px" />
+          <el-table-column prop="email" label="Email" align="center" width="250px" />
+          <el-table-column prop="role" label="Role" align="center" width="120px" />
+          <el-table-column prop="permission" label="Permission" align="center">
+            <template v-slot="{ row }">
+              <el-tag v-for="item in row.permission" :key="item.id" style="margin-left: 10px;margin-bottom: 10px;">{{ item.name }}</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column label="Operation" align="center">
             <template v-slot="{ row }">
-              <el-button size="mini" type="text" @click="DialogVisible=true,title='User Information'">View</el-button>
-              <el-button size="mini" type="text" @click="DialogVisible=true,title='Update User'">Update</el-button>
+              <el-button size="mini" type="text" @click="DialogVisible=true,title='User Information',getUserInfo(row.id)">View</el-button>
+              <el-button size="mini" type="text" @click="DialogVisible=true,title='Update User',getUserInfo(row.id)">Update</el-button>
               <el-popconfirm
                 title="Are you sure to delete this user? "
                 @onConfirm="handleDelete(row.id)"
@@ -55,27 +59,31 @@
       <el-dialog
         :title="title"
         :visible.sync="DialogVisible"
-        width="40%">
+        width="40%"
+        :before-close="close">
         <el-form ref="userInfo" :model="userInfo" :rules="rules" label-width="130px">
-          <el-form-item label="User Name: " prop="name">
-            <el-input v-model="userInfo.name" :disabled="title === 'User Information'" class="input" />
+          <el-form-item label="User Name: " prop="username">
+            <el-input v-model="userInfo.username" :disabled="title === 'User Information'" class="input" />
           </el-form-item>
           <el-form-item label="Email: " prop="email">
             <el-input v-model="userInfo.email" :disabled="title === 'User Information'" class="input" />
           </el-form-item>
-          <el-form-item label="Phone Number: " prop="phoneNumber">
-            <el-input v-model="userInfo.phoneNumber" :disabled="title === 'User Information'" class="input" />
-          </el-form-item>
           <el-form-item label="Role: " prop="role">
-            <el-select v-model="userInfo.role" :disabled="title === 'User Information'" size="small" />
+            <el-select v-model="userInfo.role" :disabled="title === 'User Information'" size="small" @change="getPermissionList()">
+              <el-option
+                v-for="item in roleList"
+                :key="item.id"
+                :label="item.roleName"
+                :value="item.id" />
+            </el-select>
           </el-form-item>
-          <el-form-item label="Permission: " prop="permission">
-            <el-tag />
+          <el-form-item v-if="userInfo.role!=null" label="Permission: " prop="permission">
+            <el-tag v-for="item in userInfo.permission" :key="item.id" style="margin-left: 10px;">{{ item.name }}</el-tag>
           </el-form-item>
         </el-form>
         <span v-if="title!='User Information'" slot="footer" class="dialog-footer">
-          <el-button @click="DialogVisible = false">Cancel</el-button>
-          <el-button type="primary" @click="DialogVisible = false">Save</el-button>
+          <el-button @click="close">Cancel</el-button>
+          <el-button type="primary" @click="save">Save</el-button>
         </span>
       </el-dialog>
     </div>
@@ -83,39 +91,65 @@
 </template>
 
 <script>
+import { getUserList, getRoleList, getPermissionList, save, getUserInfo } from '@/api/user'
+
 export default {
   data() {
     return {
       queryParams: {
         page: 1,
         pageSize: 5,
-        name: null
+        username: null
       },
       userList: [],
       total: 0,
       DialogVisible: false,
       userInfo: {
-        name: '',
-        email: '',
-        phoneNumber: '',
-        role: '',
+        username: null,
+        email: null,
+        role: null,
         permission: []
       },
       rules: {
-        name: [{ required: true, message: 'please input the username', trigger: 'blur' }],
+        username: [{ required: true, message: 'please input the username', trigger: 'blur' }],
         email: [{ required: true, message: 'please input the email', trigger: 'blur' }],
-        phoneNumber: [{ required: true, message: 'please input the phone number', trigger: 'blur' }],
         role: [{ required: true, message: 'please choose the user role', trigger: 'blur' }]
       },
-      title: ''
+      title: '',
+      roleList: []
     }
   },
   created() {
+    this.getUserList()
+    this.getRoleList()
   },
   methods: {
     changePage(newPage) {
       this.queryParams.page = newPage
-      this.getProductList()
+    },
+    async getUserList() {
+      const { total, records } = await getUserList(this.queryParams)
+      this.total = total
+      this.userList = records
+    },
+    async getRoleList() {
+      this.roleList = await getRoleList()
+    },
+    async getPermissionList(id) {
+      const res = await getPermissionList(this.userInfo.role)
+      this.userInfo.permission = res
+    },
+    close() {
+      this.userInfo = {}
+      this.DialogVisible = false
+    },
+    async save() {
+      await save(this.userInfo)
+      this.close()
+      this.getUserList()
+    },
+    async getUserInfo(id) {
+      this.userInfo = await getUserInfo(id)
     }
   }
 }
@@ -123,7 +157,7 @@ export default {
 
 <style lang="scss" scoped>
 .app-container {
-  height: 100vh;
+  min-height: 100vh;
 }
 .el-header {
   margin-top:25px !important;

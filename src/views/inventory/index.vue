@@ -11,13 +11,25 @@
               <el-input v-model="queryParams.productNumber" size="small" style="width: 200px" />
             </el-form-item>
             <el-form-item label="Color:">
-              <el-select v-model="queryParams.color" size="small" placeholder="" />
+              <el-select v-model="queryParams.color" size="small" clearable placeholder="">
+                <el-option
+                  v-for="item in colorList"
+                  :key="item.id"
+                  :label="item.label"
+                  :value="item.label"/>
+              </el-select>
             </el-form-item>
             <el-form-item label="Size:">
-              <el-select v-model="queryParams.size" size="small" placeholder="" />
+              <el-select v-model="queryParams.size" size="small" clearable placeholder="">
+                <el-option
+                  v-for="item in sizeList"
+                  :key="item.id"
+                  :label="item.label"
+                  :value="item.label"/>
+              </el-select>
             </el-form-item>
             <el-form-item>
-              <el-button type="info" size="small" style="margin-left:20px ;">Search</el-button>
+              <el-button type="info" size="small" style="margin-left:20px ;" @click="getInventoryList">Search</el-button>
             </el-form-item>
           </el-form>
         </div>
@@ -54,6 +66,7 @@
 
 <script>
 import { getInventoryList } from '@/api/inventory'
+import { getProductColor, getProductSize } from '@/api/product'
 export default {
   data() {
     return {
@@ -65,11 +78,14 @@ export default {
         size: null
       },
       InventoryList: [],
-      total: 0
+      total: 0,
+      colorList: [],
+      sizeList: []
     }
   },
   created() {
     this.getInventoryList()
+    this.getSelection()
   },
   methods: {
     changePage(newPage) {
@@ -80,6 +96,13 @@ export default {
       const { total, records } = await getInventoryList(this.queryParams)
       this.total = total
       this.InventoryList = records
+    },
+    async getSelection() {
+      this.colorList = await getProductColor()
+      this.sizeList = await getProductSize()
+    },
+    search() {
+      console.log(this.queryParams)
     }
   }
 }

@@ -7,3 +7,24 @@ export function getInventoryList(params) {
   })
 }
 
+export function getInventoryTrasactionList(params) {
+  return request({
+    url: '/inventory/transaction/list',
+    params
+  })
+}
+
+export function getInventoryInfo(id) {
+  return request({
+    url: `/inventory/${id}`
+  })
+}
+
+export function saveInventoryTransaction(data) {
+  return request({
+    url: '/inventory',
+    method: 'post',
+    data
+  })
+}
+

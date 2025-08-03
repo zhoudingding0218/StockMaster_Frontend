@@ -8,11 +8,44 @@ export function login(data) {
   })
 }
 
-
 export function updatePassword(data) {
   return request({
     url: '/user/updatePassword',
     method: 'put',
     data
+  })
+}
+
+export function getUserList(params) {
+  return request({
+    url: '/user/list',
+    params
+  })
+}
+
+export function getRoleList() {
+  return request({
+    url: '/role/list'
+  })
+}
+
+export function getPermissionList(id) {
+  return request({
+    url: `/role/permission/${id}`,
+    id
+  })
+}
+
+export function save(data) {
+  return request({
+    url: '/user',
+    method: 'post',
+    data
+  })
+}
+
+export function getUserInfo(id) {
+  return request({
+    url: `/user/${id}`
   })
 }
