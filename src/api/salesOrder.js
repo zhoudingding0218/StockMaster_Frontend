@@ -1,30 +1,30 @@
 import request from '@/utils/request'
 
-export function getCustomerList(params) {
+export function getSalesOrderList(params) {
   return request({
-    url: '/customer/list',
+    url: '/order/list',
     params
   })
 }
 
-export function saveCustomer(data) {
+export function saveSalesOrder(data) {
   return request({
-    url: '/customer',
+    url: '/order',
     method: 'post',
     data
   })
 }
 
-export function getCustomerInfo(id) {
+export function getSalesOrderInfo(id) {
   return request({
-    url: `/customer/${id}`
+    url: `/order/${id}`
   })
 }
 
-export function updateCustomer(data) {
+export function updateStatus(status, id) {
   return request({
-    url: '/customer',
+    url: `/order/status/${status}`,
     method: 'put',
-    data
+    params: { id }
   })
 }

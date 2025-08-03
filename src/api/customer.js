@@ -35,3 +35,8 @@ export function getAllCustomer() {
   })
 }
 
+export function getCustomerOrder(id) {
+  return request({
+    url: `/customer/order/${id}`
+  })
+}

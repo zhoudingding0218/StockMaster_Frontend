@@ -15,6 +15,18 @@
           <el-descriptions-item v-if="customerInfo.description" label="Description">{{ customerInfo.description }}</el-descriptions-item>
         </el-descriptions>
         <p class="title">Sales Order History</p>
+        <el-table v-if="orderHistory.length>0" :data="orderHistory">
+          <el-table-column label="Order Number" prop="id" align="center" />
+          <el-table-column label="Order Time" prop="createTime" align="center" />
+          <el-table-column label="Quantity" prop="quantity" align="center" />
+          <el-table-column label="Amount" prop="totalAmount" align="center" />
+          <el-table-column label="Status" prop="status" align="center">
+            <template v-slot="{ row }">
+              {{ statusMap[row.status] }}
+            </template>
+          </el-table-column>
+        </el-table>
+        <el-empty description="No Data" />
       </div>
     </div>
   </div>
@@ -22,7 +34,7 @@
 x
 <script>
 import Breadcrumb from '@/components/Breadcrumb'
-import { getCustomerInfo } from '@/api/customer'
+import { getCustomerInfo, getCustomerOrder } from '@/api/customer'
 export default {
   components: { Breadcrumb },
   data() {
@@ -35,17 +47,27 @@ export default {
         address: '',
         postCode: '',
         description: ''
+      },
+      orderHistory: [],
+      statusMap: {
+        0: 'Pending',
+        1: 'Completed',
+        2: 'Canceled'
       }
     }
   },
   created() {
     const id = this.$route.params.id
     this.getCustomerInfo(id)
+    this.getCustomerOrders(id)
   },
   methods: {
     async getCustomerInfo(id) {
       const res = await getCustomerInfo(id)
       this.customerInfo = res
+    },
+    async getCustomerOrders(id) {
+      this.orderHistory = await getCustomerOrder(id)
     }
   }
 }

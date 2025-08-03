@@ -87,7 +87,7 @@ export default {
 
 <style lang="scss" scoped>
 .app-container {
-  height: 100vh;
+  min-height: 100vh;
 }
 .el-header {
   margin-top:25px !important;

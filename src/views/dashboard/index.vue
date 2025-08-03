@@ -97,9 +97,6 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.app-container {
-  height: 100vh;
-}
 .el-main {
   padding-top:10px
 }

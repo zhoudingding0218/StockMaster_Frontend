@@ -5,7 +5,7 @@
       <div class="edit-form">
         <el-form ref="salesOrderInfo" :model="salesOrderInfo" :rules="rules" label-width="220px">
           <el-form-item label="Customer: " prop="customer">
-            <el-select v-model="salesOrderInfo.customer" placeholder="">
+            <el-select v-model="salesOrderInfo.customerId" placeholder="">
               <el-option
                 v-for="customer in customerList"
                 :key="customer.id"
@@ -51,12 +51,13 @@
 import Breadcrumb from '@/components/Breadcrumb'
 import { getAllCustomer } from '@/api/customer'
 import { getProductType, getProductNumber, getProductColor, getProductSize } from '@/api/product'
+import { saveSalesOrder } from '@/api/salesOrder'
 export default {
   components: { Breadcrumb },
   data() {
     return {
       salesOrderInfo: {
-        customer: '',
+        customerId: '',
         productList: []
       },
       rules: {
@@ -77,8 +78,7 @@ export default {
         number: '',
         color: '',
         size: ''
-      },
-      selectedIds: []
+      }
     }
   },
   created() {
@@ -111,25 +111,23 @@ export default {
       }
     },
     get() {
-      this.value.forEach(item => {
-        this.selectedIds.push(item[3])
-      })
       const nodes = this.$refs.cascader.getCheckedNodes()
       const pathLabels = nodes.map(node => node.pathLabels)
       const selectedLabels = pathLabels
         .filter(node => node.length === 4)
         .map(node => ({
-          type: node[0],
-          number: node[1],
-          color: node[2],
-          size: node[3],
-          num: 1
+          'type': node[0],
+          'number': node[1],
+          'color': node[2],
+          'size': node[3],
+          'num': 1
         }))
       this.data = [...selectedLabels]
-      console.log(this.data)
     },
-    save() {
-      console.log(this.data)
+    async save() {
+      this.salesOrderInfo.productList = [...this.data]
+      await saveSalesOrder(this.salesOrderInfo)
+      this.$router.push('/salesOrder')
     }
   }
 }

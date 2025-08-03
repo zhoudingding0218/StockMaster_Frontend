@@ -11,10 +11,19 @@
               <el-input v-model="queryParams.name" style="width: 200px" />
             </el-form-item>
             <el-form-item label="Type:">
-              <el-select v-model="queryParams.type" placeholder="" />
+              <el-select v-model="queryParams.type" clearable placeholder="">
+                <el-option
+                  v-for="type in typeList"
+                  :key="type.label"
+                  :label="type.label"
+                  :value="type.label"/>
+              </el-select>
             </el-form-item>
             <el-form-item label="Status:">
-              <el-select v-model="queryParams.status" placeholder="" />
+              <el-select v-model="queryParams.status" clearable placeholder="">
+                <el-option label="Avaliable" value="1" />
+                <el-option label="Unavailable" value="0" />
+              </el-select>
             </el-form-item>
             <el-form-item>
               <el-button type="info" @click="getProductList">Search</el-button>
@@ -24,7 +33,8 @@
         </div>
         <el-table :data="productList">
           <el-table-column prop="productNumber" label="Number" align="center" width="100" />
-          <el-table-column prop="name" label="Name" align="center" />
+          <el-table-column prop="name" label="Name" align="center" width="100" />
+          <el-table-column prop="type" label="Type" align="center" width="100" />
           <el-table-column prop="color" label="Color" align="center" width="100" />
           <el-table-column prop="image" label="Image" align="center">
             <template v-slot="{ row }">
@@ -66,7 +76,7 @@
 </template>
 
 <script>
-import { getProductList, deleteProduct, updateProductStatus, getProduct } from '@/api/product'
+import { getProductList, deleteProduct, updateProductStatus, getProductType } from '@/api/product'
 export default {
   data() {
     return {
@@ -78,12 +88,13 @@ export default {
         status: null
       },
       productList: [],
-      total: 0
+      total: 0,
+      typeList: []
     }
   },
   created() {
     this.getProductList()
-    this.getProduct()
+    this.getTypeList()
   },
   methods: {
     async getProductList() {
@@ -108,8 +119,8 @@ export default {
       }
       this.getProductList()
     },
-    async getProduct() {
-      await getProduct()
+    async getTypeList() {
+      this.typeList = await getProductType()
     }
   }
 }
@@ -117,7 +128,7 @@ export default {
 
 <style lang="scss" scoped>
 .app-container {
-  height: 100vh;
+  min-height: 100vh;
 }
 .el-header {
   margin-top:25px !important;

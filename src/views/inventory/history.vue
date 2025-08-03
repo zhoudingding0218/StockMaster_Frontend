@@ -8,7 +8,13 @@
         <div class="form-container">
           <el-form :inline="true" label-width="80px" :model="queryParams" >
             <el-form-item label="Transaction Type:" label-width="130px">
-              <el-select v-model="queryParams.type" size="small" placeholder="" />
+              <el-select v-model="queryParams.type" size="small" placeholder="">
+                <el-option
+                  v-for="type in transactionType"
+                  :key="type.id"
+                  :label="type.value"
+                  :value="type.id"/>
+              </el-select>
             </el-form-item>
             <el-form-item label="Operator:">
               <el-select v-model="queryParams.operator" size="small" placeholder="" />
@@ -45,19 +51,37 @@
           <el-row>
             <el-col :span="10">
               <el-form-item label="Product Number: " prop="number">
-                <el-select v-model="inventoryInfo.number" size="small" placeholder="" />
+                <el-select v-model="inventoryInfo.number" size="small" placeholder="">
+                  <el-option
+                    v-for="type in numberList"
+                    :key="type.id"
+                    :label="type.value"
+                    :value="type.id"/>
+                </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="9">
               <el-form-item label="Transaction Type: " prop="type">
-                <el-select v-model="inventoryInfo.type" size="small" placeholder="" />
+                <el-select v-model="inventoryInfo.type" size="small" placeholder="">
+                  <el-option
+                    v-for="type in transactionType"
+                    :key="type.id"
+                    :label="type.value"
+                    :value="type.id"/>
+                </el-select>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="10">
               <el-form-item label="Product Color: " prop="color">
-                <el-select v-model="inventoryInfo.color" size="small" placeholder="" />
+                <el-select v-model="inventoryInfo.color" size="small" placeholder="">
+                  <el-option
+                    v-for="type in colorList"
+                    :key="type.id"
+                    :label="type.value"
+                    :value="type.id"/>
+                </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="9">
@@ -69,12 +93,13 @@
           <el-row>
             <el-col :span="10">
               <el-form-item label="Product Size: " prop="size">
-                <el-select v-model="inventoryInfo.size" size="small" placeholder="" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="9">
-              <el-form-item label="Related SalesOrder: " prop="salesOrderId">
-                <el-select v-model="inventoryInfo.salesOrderId" size="small" placeholder="" />
+                <el-select v-model="inventoryInfo.size" size="small" placeholder="">
+                  <el-option
+                    v-for="type in sizeList"
+                    :key="type.label"
+                    :label="type.label"
+                    :value="type.label"/>
+                </el-select>
               </el-form-item>
             </el-col>
           </el-row>
@@ -85,8 +110,8 @@
           </el-row>
         </el-form>
         <span slot="footer" class="dialog-footer">
-          <el-button @click="dialogVisible = false">取 消</el-button>
-          <el-button type="primary" @click="dialogVisible = false">确 定</el-button>
+          <el-button @click="dialogVisible = false">Cancel</el-button>
+          <el-button type="primary" @click="dialogVisible = false">Save</el-button>
         </span>
       </el-dialog>
     </div>
@@ -95,6 +120,7 @@
 
 <script>
 // import { getProductList, deleteProduct, updateProductStatus, getProduct } from '@/api/product'
+import { getProductNumber, getProductColor, getProductSize } from '@/api/product'
 export default {
   data() {
     return {
@@ -113,7 +139,6 @@ export default {
         color: '',
         size: null,
         quantity: null,
-        salesOrderId: '',
         remark: ''
       },
       rules: {
@@ -122,15 +147,30 @@ export default {
         color: [{ required: true, message: 'please choose the product color', trigger: 'blur' }],
         size: [{ required: true, message: 'please choose the product size', trigger: 'blur' }],
         quantity: [{ required: true, message: 'please input the quantity', trigger: 'blur' }]
-      }
+      },
+      transactionType: [
+        { 'id': 0, 'value': 'Purchase Receipt' },
+        { 'id': 1, 'value': 'Return from Customer' },
+        { 'id': 2, 'value': 'Stock Count' },
+        { 'id': 3, 'value': 'Scrap' }
+      ],
+      numberList: [],
+      colorList: [],
+      sizeList: []
     }
   },
   created() {
+    this.getSelection()
   },
   methods: {
     changePage(newPage) {
       this.queryParams.page = newPage
       this.getProductList()
+    },
+    async getSelection() {
+      this.numberList = await getProductNumber()
+      this.colorList = await getProductColor()
+      this.sizeList = await getProductSize()
     }
   }
 }

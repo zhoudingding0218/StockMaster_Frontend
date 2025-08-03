@@ -5,11 +5,11 @@
         <h3 class="title">SalesOrder Management</h3>
       </div>
       <div class="el-main">
-        <el-radio-group v-model="queryParams.status" size="medium" @change="handleChange">
-          <el-radio-button label="All" />
-          <el-radio-button label="Pending" />
-          <el-radio-button label="Completed" />
-          <el-radio-button label="Canceled" />
+        <el-radio-group v-model="queryParams.status" size="medium" @change="search">
+          <el-radio-button :label="null">All</el-radio-button>
+          <el-radio-button label="0">Pending</el-radio-button>
+          <el-radio-button label="1">Completed</el-radio-button>
+          <el-radio-button label="2">Canceled</el-radio-button>
         </el-radio-group>
         <div class="form-container">
           <el-form :inline="true" label-width="90px" :model="queryParams">
@@ -17,7 +17,7 @@
               <el-input v-model="queryParams.orderId" size="small" />
             </el-form-item>
             <el-form-item label="Customer:">
-              <el-select v-model="queryParams.customer" placeholder="" size="small" style="width: 150px;">
+              <el-select v-model="queryParams.customer" placeholder="" clearable size="small" style="width: 150px;">
                 <el-option
                   v-for="customer in customerList"
                   :key="customer.id"
@@ -27,16 +27,19 @@
             </el-form-item>
             <el-form-item label="OrderTime:">
               <el-date-picker
-                v-model="queryParams.orderTime"
+                v-model="orderTime"
                 style="width: 300px;"
                 size="small"
                 type="daterange"
                 range-separator="to"
                 start-placeholder="start"
-                end-placeholder="end"/>
+                end-placeholder="end"
+                value-format="yyyy-MM-dd"
+                clearable
+                @change="time" />
             </el-form-item>
             <el-form-item>
-              <el-button type="info" size="small">Search</el-button>
+              <el-button type="info" size="small" @click="search">Search</el-button>
             </el-form-item>
             <el-form-item>
               <el-button type="info" size="small" class="add-btn" @click="$router.push('/salesOrder/add')">Add SalesOrder</el-button>
@@ -44,14 +47,22 @@
           </el-form>
         </div>
         <el-table :data="orderList">
-          <el-table-column prop="orderId" label="OrderId" align="center" />
-          <el-table-column prop="status" label="Status" align="center" />
-          <el-table-column prop="customer" label="Customer" align="center" />
-          <el-table-column prop="quantity" label="Quantity" align="center" />
-          <el-table-column prop="orderTime" label="OrderTime" align="center" />
-          <el-table-column prop="amount" label="Total Amount" align="center" />
+          <el-table-column prop="id" label="OrderId" align="center" width="120px" />
+          <el-table-column prop="status" label="Status" align="center">
+            <template v-slot="{ row }">
+              {{ statusMap[row.status] }}
+            </template>
+          </el-table-column>
+          <el-table-column prop="name" label="Customer" align="center" width="120px" />
+          <el-table-column prop="quantity" label="Quantity" align="center" width="100px" />
+          <el-table-column prop="createTime" label="OrderTime" align="center" />
+          <el-table-column prop="totalAmount" label="Total Amount" align="center" />
           <el-table-column label="Operation" align="center">
             <template v-slot="{ row }">
+              <template v-if="row.status===0">
+                <el-button size="mini" type="text" @click="changeStatus(1,row.id)">Completed</el-button>
+                <el-button size="mini" type="text" @click="changeStatus(2,row.id)">Canceled</el-button>
+              </template>
               <el-button size="mini" type="text" @click="$router.push(`/salesOrder/detail/${row.id}`)">View</el-button>
             </template>
           </el-table-column>
@@ -71,36 +82,64 @@
 
 <script>
 import { getAllCustomer } from '@/api/customer'
+import { getSalesOrderList, updateStatus } from '@/api/salesOrder'
 export default {
   data() {
     return {
       queryParams: {
         page: 1,
         pageSize: 10,
-        status: 'All',
-        orderId: '',
-        customer: '',
-        orderTime: ''
+        status: null,
+        orderId: null,
+        customer: null,
+        startTime: null,
+        endTime: null
       },
+      orderTime: null,
       customerList: [],
       total: 0,
       statusOptions: ['All', 'Pending', 'Completed', 'Canceled'],
-      orderList: []
+      orderList: [],
+      statusMap: {
+        0: 'Pending',
+        1: 'Completed',
+        2: 'Canceled'
+      }
     }
   },
   created() {
     this.getAllCustomer()
+    this.search()
   },
   methods: {
     changePage(newPage) {
       this.queryParams.page = newPage
       this.getProductList()
     },
-    handleChange() {
-      console.log(this.queryParams.status)
-    },
     async getAllCustomer() {
       this.customerList = await getAllCustomer()
+    },
+    async search() {
+      if (this.queryParams.status === 'All') {
+        this.queryParams.status = null
+      }
+      const { total, records } = await getSalesOrderList(this.queryParams)
+      this.total = total
+      this.orderList = records
+    },
+    time(value) {
+      if (!value) {
+        this.orderTime = null
+        this.queryParams.startTime = null
+        this.queryParams.endTime = null
+      } else {
+        this.queryParams.startTime = this.orderTime[0]
+        this.queryParams.endTime = this.orderTime[1]
+      }
+    },
+    async changeStatus(status, id) {
+      await updateStatus(status, id)
+      this.search()
     }
   }
 }
