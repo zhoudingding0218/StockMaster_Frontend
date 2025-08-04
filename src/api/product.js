@@ -64,6 +64,13 @@ export function getProductType() {
   })
 }
 
+export function getProductSku(params) {
+  return request({
+    url: '/product/allSkuCode',
+    params
+  })
+}
+
 export function getProductNumber(params) {
   return request({
     url: '/product/allProductNumber',

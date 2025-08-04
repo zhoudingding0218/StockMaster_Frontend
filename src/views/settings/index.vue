@@ -29,12 +29,7 @@
             <template v-slot="{ row }">
               <el-button size="mini" type="text" @click="DialogVisible=true,title='User Information',getUserInfo(row.id)">View</el-button>
               <el-button size="mini" type="text" @click="DialogVisible=true,title='Update User',getUserInfo(row.id)">Update</el-button>
-              <el-popconfirm
-                title="Are you sure to delete this user? "
-                @onConfirm="handleDelete(row.id)"
-              >
-                <el-button slot="reference" style="margin-left:10px" size="mini" type="text">Delete</el-button>
-              </el-popconfirm>
+              <el-button style="margin-left:10px" size="mini" type="text" @click="handleDelete(row.email)">Delete</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -66,7 +61,7 @@
             <el-input v-model="userInfo.username" :disabled="title === 'User Information'" class="input" />
           </el-form-item>
           <el-form-item label="Email: " prop="email">
-            <el-input v-model="userInfo.email" :disabled="title === 'User Information'" class="input" />
+            <el-input v-model="userInfo.email" :disabled="title === 'User Information'|| title === 'Update User'" class="input" />
           </el-form-item>
           <el-form-item label="Role: " prop="role">
             <el-select v-model="userInfo.role" :disabled="title === 'User Information'" size="small" @change="getPermissionList()">
@@ -91,7 +86,7 @@
 </template>
 
 <script>
-import { getUserList, getRoleList, getPermissionList, save, getUserInfo } from '@/api/user'
+import { getUserList, getRoleList, getPermissionList, save, getUserInfo, update, deleteUser } from '@/api/user'
 
 export default {
   data() {
@@ -144,12 +139,20 @@ export default {
       this.DialogVisible = false
     },
     async save() {
-      await save(this.userInfo)
+      if (this.title === 'User Information') {
+        await save(this.userInfo)
+      } else if (this.title === 'Update User') {
+        await update(this.userInfo)
+      }
       this.close()
       this.getUserList()
     },
     async getUserInfo(id) {
       this.userInfo = await getUserInfo(id)
+    },
+    async handleDelete(email) {
+      await deleteUser(email)
+      this.getUserList()
     }
   }
 }

@@ -49,3 +49,18 @@ export function getUserInfo(id) {
     url: `/user/${id}`
   })
 }
+
+export function update(data) {
+  return request({
+    url: '/user',
+    method: 'put',
+    data
+  })
+}
+
+export function deleteUser(email) {
+  return request({
+    url: `/user/${email}`,
+    method: 'delete'
+  })
+}

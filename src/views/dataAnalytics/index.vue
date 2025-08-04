@@ -13,7 +13,16 @@
                   <el-radio-button label="Monthly" />
                 </el-radio-group>
               </el-form-item>
-              <el-form-item label="Metric:" label-width="120px">
+              <el-form-item>
+                <el-select v-model="salesTrendQuery.year" size="small" style="width: 100px;" @change="salesTrendChange">
+                  <el-option
+                    v-for="item in years"
+                    :key="item"
+                    :label="item"
+                    :value="item" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="Metric:" label-width="60px">
                 <el-select v-model="salesTrendQuery.salesTrendMetric" size="small" @change="salesTrendChange">
                   <el-option label="Sales Volume" value="Sales Volume" />
                   <el-option label="Sales Amount" value="Sales Amount" />
@@ -24,21 +33,32 @@
           </el-col>
           <el-col :span="12">
             <h3>Top-Selling Product</h3>
-            <el-radio-group v-model="topSellingPeriod" size="small" @change="topSellingTimeChange">
-              <el-radio-button label="Weekly" />
-              <el-radio-button label="Monthly" />
-              <el-radio-button label="Yearly" />
-            </el-radio-group>
-            <el-select v-model="topSellingTime" size="small" style="margin-left:30px">
-              <el-option
-                v-for="item in topSellingTimeOptions"
-                :key="item"
-                :label="item"
-                :value="item" />
-            </el-select>
+            <el-form :inline="true">
+              <el-form-item>
+                <el-radio-group v-model="topSellingPeriod" size="small" @change="topSellingTimeChange">
+                  <el-radio-button label="Weekly" />
+                  <el-radio-button label="Monthly" />
+                  <el-radio-button label="Yearly" />
+                </el-radio-group>
+                <el-select v-model="dateParams.year" size="small" style="margin-left:30px;width:100px" @change="topSellingTimeChange">
+                  <el-option
+                    v-for="item in years"
+                    :key="item"
+                    :label="item"
+                    :value="item" />
+                </el-select>
+                <el-select v-if="topSellingPeriod!='Yearly'" v-model="topSellingTime" size="small" style="margin-left:10px;width:120px" @change="dateQuery">
+                  <el-option
+                    v-for="item in topSellingTimeOptions"
+                    :key="item.name"
+                    :label="item.name"
+                    :value="item.name" />
+                </el-select>
+              </el-form-item>
+            </el-form>
             <el-table v-if="topSellingTable.length>0" :data="topSellingTable" size="small" style="margin-top:30px">
               <el-table-column prop="rank" label="Rank" align="center" />
-              <el-table-column prop="product" label="Product" align="center" />
+              <el-table-column prop="skuCode" label="Product" align="center" />
               <el-table-column prop="sales" label="Sales" align="center" />
             </el-table>
             <el-empty v-else description="No Data" />
@@ -49,13 +69,16 @@
           <el-form :inline="true" :model="salesForecastQuery">
             <el-form-item label="Forecast By:">
               <el-cascader
+                ref="cascader"
                 v-model="salesForecastQuery.forecastBy"
-                :options="forecastOptions"
-                :props="{ expandTrigger: 'hover' }"
-                @change="salesForecastChange" />
+                :props="props"
+                clearable
+                style="width: 250px;"
+                placeholder="Please choose the product"
+                @change="get" />
             </el-form-item>
             <el-form-item label="Forecast Period:" label-width="160px">
-              <el-select v-model="salesForecastQuery.forecastPeriod" size="small" @change="salesForecastChange">
+              <el-select v-model="salesForecastQuery.forecastPeriod" size="small" @change="get">
                 <el-option label="Next 7 days" value="Next 7 days" />
                 <el-option label="Next 30 days" value="Next 30 days" />
               </el-select>
@@ -73,9 +96,9 @@
             </el-col>
           </el-row>
           <el-table :data="inventoryAlert" size="small">
-            <el-table-column label="Product" prop="product" align="center" />
-            <el-table-column label="Current Stock" prop="stock" align="center" />
-            <el-table-column label="Predicted Daily Sales" prop="predictedSales" align="center" />
+            <el-table-column label="Product" prop="skuCode" align="center" />
+            <el-table-column label="Current Stock" prop="currentStock" align="center" />
+            <el-table-column label="Predicted Daily Sales" prop="predictedDailySales" align="center" />
             <el-table-column label="Days Left" prop="daysLeft" align="center" />
             <el-table-column label="Risk Level" prop="riskLevel" align="center" />
           </el-table>
@@ -87,13 +110,16 @@
 
 <script>
 import Echart from '@/components/Echart'
+import { getDateList, getTopSellingRank, getSalesTrend, getSalesForecast, getStockAlert } from '@/api/dataAnalytics'
+import { getProductType, getProductSku } from '@/api/product'
 export default {
   components: { Echart },
   data() {
     return {
       salesTrendQuery: {
         salesTrendPeriod: 'Weekly',
-        salesTrendMetric: 'Sales Volume'
+        salesTrendMetric: 'Sales Volume',
+        year: '2025'
       },
       salesTrendOption: {
         grid: {
@@ -103,47 +129,29 @@ export default {
         tooltip: {},
         xAxis: {
           type: 'category',
-          data: ['苹果', '香蕉', '橘子']
+          data: null
         },
         yAxis: {},
         series: [{
-          name: '销量',
+          name: null,
           type: 'line',
           areaStyle: {},
-          data: [5, 20, 36]
+          data: null
         }]
+      },
+      props: {
+        lazy: true,
+        checkStrictly: false,
+        lazyLoad: null
       },
       topSellingPeriod: 'Weekly',
       topSellingTime: '',
+      years: ['2025', '2024'],
       topSellingTimeOptions: [],
       topSellingTable: [],
-      forecastOptions: [{
-        value: 'T-shirt',
-        label: 'T-shirt',
-        children: [{
-          value: 'All',
-          label: 'All'
-        }, {
-          value: 'A9238',
-          label: 'A9238'
-        }]
-      }, {
-        value: 'Top',
-        label: 'Top',
-        children: [{
-          value: 'All',
-          label: 'All'
-        }, {
-          value: 'A9220',
-          label: 'A9220'
-        }]
-      }, {
-        value: 'Shorts',
-        label: 'Shorts',
-        children: []
-      }],
       salesForecastQuery: {
-        forecastBy: '',
+        forecastBy: null,
+        type: null,
         forecastPeriod: 'Next 7 days'
       },
       forecastTrendOptions: {
@@ -154,37 +162,83 @@ export default {
         tooltip: {},
         xAxis: {
           type: 'category',
-          data: ['苹果', '香蕉', '橘子']
+          data: null
         },
         yAxis: {},
         series: [{
-          name: '销量',
+          name: 'Sales',
           type: 'line',
-          data: [5, 20, 36]
+          data: null
         }]
       },
-      inventoryAlert: []
+      inventoryAlert: [],
+      dateParams: {
+        type: null,
+        year: null,
+        start: null,
+        end: null
+      }
     }
   },
   created() {
+    this.dateParams.year = this.years[0]
     this.topSellingTimeChange()
+    this.salesTrendChange()
+    this.props.lazyLoad = this.lazyLoad
+    this.get()
+    this.getStockAlert()
   },
   methods: {
-    salesTrendChange() {
-      console.log(this.salesTrendQuery)
+    async salesTrendChange() {
+      const res = await getSalesTrend(this.salesTrendQuery)
+      this.salesTrendOption.xAxis.data = res.xaxis
+      this.salesTrendOption.series[0].name = res.title
+      this.salesTrendOption.series[0].data = res.yaxis
     },
-    topSellingTimeChange() {
+    async topSellingTimeChange() {
+      this.dateParams.start = null
+      this.dateParams.end = null
       if (this.topSellingPeriod === 'Weekly') {
-        this.topSellingTimeOptions = ['2025-W1', '2025-W2', '2025-W3', '2025-W4', '2025-W5', '2025-W6']
+        this.dateParams.type = 1
       } else if (this.topSellingPeriod === 'Monthly') {
-        this.topSellingTimeOptions = ['2025-01', '2025-02', '2025-03', '2025-04', '2025-05', '2025-06']
+        this.dateParams.type = 2
       } else if (this.topSellingPeriod === 'Yearly') {
-        this.topSellingTimeOptions = ['2025', '2024', '2023', '2022']
+        this.dateParams.type = 3
       }
-      this.topSellingTime = this.topSellingTimeOptions[0]
+      this.topSellingTimeOptions = await getDateList(this.dateParams)
+      this.topSellingTime = this.topSellingTimeOptions[0]?.name || ''
+      this.dateQuery(this.topSellingTime)
     },
-    salesForecastChange() {
-      console.log(this.salesForecastQuery)
+    async dateQuery(selectedName) {
+      const selected = this.topSellingTimeOptions.find(i => i.name === selectedName)
+      this.dateParams.start = selected.start
+      this.dateParams.end = selected.end
+      const res = await getTopSellingRank(this.dateParams)
+      this.topSellingTable = res
+    },
+    async lazyLoad(node, resolve) {
+      const { level, value } = node
+      if (level === 0) {
+        const types = await getProductType()
+        resolve(types.map(t => ({ value: t.id, label: t.label, leaf: false })))
+      } else if (level === 1) {
+        this.salesForecastQuery.type = value
+        const numbers = await getProductSku(this.salesForecastQuery)
+        resolve(numbers.map(n => ({ value: n.id, label: n.label, leaf: true })))
+      } else if (level === 2) {
+        resolve([])
+      }
+    },
+    async get() {
+      if (this.salesForecastQuery.forecastBy != null) {
+        this.salesForecastQuery.forecastBy = this.salesForecastQuery.forecastBy[1]
+      }
+      const res = await getSalesForecast(this.salesForecastQuery)
+      this.forecastTrendOptions.xAxis.data = res.xaxis
+      this.forecastTrendOptions.series[0].data = res.yaxis
+    },
+    async getStockAlert() {
+      this.inventoryAlert = await getStockAlert()
     }
   }
 }
