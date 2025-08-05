@@ -2,14 +2,15 @@ import layout from '@/layout'
 export default {
   path: '/inventory',
   component: layout,
-  meta: { title: 'Inventory' },
+  meta: { title: 'Inventory', roles: ['admin'] },
   children: [{
     path: '',
     name: 'inventory',
     component: () => import('@/views/inventory'),
     meta: {
       title: 'Inventory',
-      icon: 'table'
+      icon: 'table',
+      roles: ['admin']
     }
   }, {
     path: 'history/:id?',

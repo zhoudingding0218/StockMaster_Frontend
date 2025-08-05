@@ -19,11 +19,20 @@ router.beforeEach(async(to, from, next) => {
       // next（地址）并没有执行后置守卫
       nprogress.done()
     } else {
-      // 判断是否获取过资料
-      // if (!store.getters.userId) {
-      //   await store.dispatch('user/getUserInfo')
-      // }
-      next() // 放过
+      let role = store.state.user.role
+      if (!role) {
+        try {
+          await store.dispatch('user/getRole')
+          role = store.state.user.role
+          const accessRoutes = await store.dispatch('permission/generateRoutes', role)
+          router.addRoutes(accessRoutes)
+          return next({ ...to, replace: true })
+        } catch (error) {
+          await store.dispatch('user/logout')
+          return next('/login')
+        }
+      }
+      next()
     }
   } else {
     // 没有token
@@ -40,6 +49,5 @@ router.beforeEach(async(to, from, next) => {
  * 后置守卫
  * **/
 router.afterEach(() => {
-  console.log('123')
   nprogress.done()
 })

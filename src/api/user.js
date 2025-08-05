@@ -64,3 +64,9 @@ export function deleteUser(email) {
     method: 'delete'
   })
 }
+
+export function getRole() {
+  return request({
+    url: '/user/role'
+  })
+}
