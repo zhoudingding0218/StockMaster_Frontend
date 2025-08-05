@@ -98,9 +98,8 @@
           <el-table :data="inventoryAlert" size="small">
             <el-table-column label="Product" prop="skuCode" align="center" />
             <el-table-column label="Current Stock" prop="currentStock" align="center" />
-            <el-table-column label="Predicted Daily Sales" prop="predictedDailySales" align="center" />
-            <el-table-column label="Days Left" prop="daysLeft" align="center" />
-            <el-table-column label="Risk Level" prop="riskLevel" align="center" />
+            <el-table-column label="PredictedSales(7 days)" prop="predictedSales" align="center" />
+            <el-table-column label="Stock Gap" prop="gap" align="center" />
           </el-table>
         </el-row>
       </div>
@@ -157,6 +156,8 @@ export default {
       forecastTrendOptions: {
         grid: {
           left: '20px',
+          right: '20px',
+          top: '5%',
           bottom: '15%'
         },
         tooltip: {},
@@ -231,6 +232,7 @@ export default {
     },
     async get() {
       if (this.salesForecastQuery.forecastBy != null) {
+        this.salesForecastQuery.type = this.salesForecastQuery.forecastBy[0]
         this.salesForecastQuery.forecastBy = this.salesForecastQuery.forecastBy[1]
       }
       const res = await getSalesForecast(this.salesForecastQuery)
