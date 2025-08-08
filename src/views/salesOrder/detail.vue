@@ -37,7 +37,7 @@
           </el-row>
           <el-row>
             <el-form-item label="Product List: " />
-            <el-table :data="salesOrderDetail.productList" size="small" style="width: 70%;">
+            <el-table :data="salesOrderDetail.productList" style="width: 80%;">
               <el-table-column label="Number" prop="productNumber" align="center" />
               <el-table-column label="Name" prop="name" align="center" />
               <el-table-column label="Color" prop="color" align="center" />

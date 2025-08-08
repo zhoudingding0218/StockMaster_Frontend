@@ -28,3 +28,9 @@ export function saveInventoryTransaction(data) {
   })
 }
 
+export function getInventoryBySkuCode(skuCode) {
+  return request({
+    url: `/inventory/skuCode/${skuCode}`
+  })
+}
+

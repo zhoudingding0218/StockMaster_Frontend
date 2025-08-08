@@ -150,8 +150,11 @@ export default {
       transactionType: [
         { 'id': 0, 'value': 'Purchase Receipt' },
         { 'id': 1, 'value': 'Return from Customer' },
-        { 'id': 2, 'value': 'Stock Count' },
-        { 'id': 3, 'value': 'Scrap' }
+        { 'id': 2, 'value': 'Return to Supplier' },
+        { 'id': 3, 'value': 'Scrap' },
+        { 'id': 4, 'value': 'Sales Shipment' },
+        { 'id': 5, 'value': 'Other(Increase)' },
+        { 'id': 6, 'value': 'Other(Decrease)' }
       ],
       userList: []
     }

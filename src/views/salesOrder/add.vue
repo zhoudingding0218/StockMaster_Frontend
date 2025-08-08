@@ -31,9 +31,10 @@
                 <el-table-column prop="size" label="Size" align="center" />
                 <el-table-column prop="num" label="Quantity" align="center">
                   <template v-slot="{ row }">
-                    <el-input-number v-model="row.num" :min="1" size="mini" />
+                    <el-input-number v-model="row.num" :min="0" :max="row.stock" size="mini" />
                   </template>
                 </el-table-column>
+                <el-table-column prop="stock" label="CurrentStock" align="center" />
               </el-table>
             </div>
           </el-form-item>
@@ -52,6 +53,7 @@ import Breadcrumb from '@/components/Breadcrumb'
 import { getAllCustomer } from '@/api/customer'
 import { getProductType, getProductNumber, getProductColor, getProductSize } from '@/api/product'
 import { saveSalesOrder } from '@/api/salesOrder'
+import { getInventoryBySkuCode } from '@/api/inventory'
 export default {
   components: { Breadcrumb },
   data() {
@@ -120,14 +122,34 @@ export default {
           'number': node[1],
           'color': node[2],
           'size': node[3],
-          'num': 1
+          'num': 1,
+          'stock': 0
         }))
       this.data = [...selectedLabels]
+      this.getStock(this.data)
+      console.log(this.data)
     },
     async save() {
-      this.salesOrderInfo.productList = [...this.data]
-      await saveSalesOrder(this.salesOrderInfo)
-      this.$router.push('/salesOrder')
+      for (const product of this.data) {
+        if (product.stock !== 0 && product.num !== 0) {
+          this.salesOrderInfo.productList.push(product)
+        }
+      }
+      if (this.salesOrderInfo.customerId.length === 0) {
+        this.$message.error('customer cannot be null')
+      } else if (this.salesOrderInfo.productList.length === 0) {
+        this.$message.error('please choose effect product')
+      } else {
+        await saveSalesOrder(this.salesOrderInfo)
+        this.$router.push('/salesOrder')
+      }
+    },
+    async getStock(list) {
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i]
+        const res = await getInventoryBySkuCode(item.number + '-' + item.color + '-' + item.size)
+        item['stock'] = res.stock
+      }
     }
   }
 }
