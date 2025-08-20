@@ -39,3 +39,9 @@ export function getStockAlert() {
     url: '/data/inventoryAlert'
   })
 }
+
+export function sendInventoryAlert() {
+  return request({
+    url: '/data/sendEmail'
+  })
+}

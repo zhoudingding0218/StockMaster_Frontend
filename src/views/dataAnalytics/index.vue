@@ -92,7 +92,7 @@
               <h3 class="title">Inventory Risk Alerts</h3>
             </el-col>
             <el-col>
-              <el-button type="info" size="small" style="margin-left: 20px;margin-top: 5px;">Send Email</el-button>
+              <el-button type="info" size="small" style="margin-left: 20px;margin-top: 5px;" @click="sendInventoryAlert">Send Email</el-button>
             </el-col>
           </el-row>
           <el-table :data="inventoryAlert">
@@ -109,7 +109,7 @@
 
 <script>
 import Echart from '@/components/Echart'
-import { getDateList, getTopSellingRank, getSalesTrend, getSalesForecast, getStockAlert } from '@/api/dataAnalytics'
+import { getDateList, getTopSellingRank, getSalesTrend, getSalesForecast, getStockAlert, sendInventoryAlert } from '@/api/dataAnalytics'
 import { getProductType, getProductSku } from '@/api/product'
 export default {
   components: { Echart },
@@ -242,6 +242,10 @@ export default {
     },
     async getStockAlert() {
       this.inventoryAlert = await getStockAlert()
+    },
+    async sendInventoryAlert() {
+      const res = await sendInventoryAlert()
+      this.$message.success(res)
     }
   }
 }
