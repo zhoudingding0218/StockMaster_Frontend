@@ -1,10 +1,9 @@
 <template>
   <div class="login-container">
     <div class="background" />
-    
     <div class="form">
-      <el-card shadow="never" class="login-card">
-        <!--LoginForm-->
+      <el-card class="login-card">
+        <!--ResetPasswordForm-->
         <div class="logo" />
         <el-form ref="form" :model="loginForm" :rules="loginRules">
           <el-form-item label="Email" prop="email" style="margin-bottom: 5px;">
@@ -32,25 +31,22 @@ export default {
   data() {
     return {
       loginForm: {
-        email: process.env.NODE_ENV === 'development' ? '2937363z@student.gla.ac.uk' : '',
-        newPassword: process.env.NODE_ENV === 'development' ? '123456' : '',
-        confirmPassword: process.env.NODE_ENV === 'development' ? '123456' : '',
+        email: '',
+        newPassword: '',
+        confirmPassword: ''
       },
       loginRules: {
         email: [{
           required: true,
-          message: 'Please input Email address',
-          trigger: 'blur'
+          message: 'Please input Email address'
         }],
         newPassword: [{
           required: true,
-          message: 'Please input password',
-          trigger: 'blur'
+          message: 'Please input password'
         }],
         confirmPassword: [{
           required: true,
-          message: 'Please input password again',
-          trigger: 'blur'
+          message: 'Please input password again'
         }]
       }
     }
@@ -72,7 +68,6 @@ export default {
 .login-container {
   display: flex;
   height: 100vh;
-  
   .background {
     background: url(../../assets/common/background.png) no-repeat center / cover;
     width: 100%;
@@ -84,12 +79,12 @@ export default {
     .logo {
       width:150px;
       height: 60px;
-      margin: 0 auto 0; 
+      margin: 0 auto 0;
       background: url(../../assets/common/logo.png) no-repeat center / contain;
     }
     .forgot-password {
       display: flex;
-      justify-content: flex-end; 
+      justify-content: flex-end;
       margin-bottom: 5px;
       .link{
         color:blue;

@@ -4,7 +4,7 @@
       <div class="el-main">
         <el-row>
           <el-col :span="12">
-            <h3>Sales Trends</h3>
+            <h3 class="title">Sales Trends</h3>
             <el-form :inline="true" :model="salesTrendQuery">
               <el-form-item>
                 <el-radio-group v-model="salesTrendQuery.salesTrendPeriod" size="small" @change="salesTrendChange">
@@ -32,7 +32,7 @@
             <Echart :option="salesTrendOption" style="width: 600px;" height="300px" />
           </el-col>
           <el-col :span="12">
-            <h3>Top-Selling Product</h3>
+            <h3 class="title">Top-Selling Product</h3>
             <el-form :inline="true">
               <el-form-item>
                 <el-radio-group v-model="topSellingPeriod" size="small" @change="topSellingTimeChange">
@@ -56,7 +56,7 @@
                 </el-select>
               </el-form-item>
             </el-form>
-            <el-table v-if="topSellingTable.length>0" :data="topSellingTable" size="small" style="margin-top:30px">
+            <el-table v-if="topSellingTable.length>0" :data="topSellingTable" style="margin-top:10px">
               <el-table-column prop="rank" label="Rank" align="center" />
               <el-table-column prop="skuCode" label="Product" align="center" />
               <el-table-column prop="sales" label="Sales" align="center" />
@@ -65,7 +65,7 @@
           </el-col>
         </el-row>
         <el-row>
-          <h3>Sales Forecast</h3>
+          <h3 class="title">Sales Forecast</h3>
           <el-form :inline="true" :model="salesForecastQuery">
             <el-form-item label="Forecast By:">
               <el-cascader
@@ -89,13 +89,13 @@
         <el-row>
           <el-row type="flex" align="middle" justify="space-between">
             <el-col :span="5">
-              <h3>Inventory Risk Alerts</h3>
+              <h3 class="title">Inventory Risk Alerts</h3>
             </el-col>
             <el-col>
-              <el-button type="info" size="mini">Send Email</el-button>
+              <el-button type="info" size="small" style="margin-left: 20px;margin-top: 5px;">Send Email</el-button>
             </el-col>
           </el-row>
-          <el-table :data="inventoryAlert" size="small">
+          <el-table :data="inventoryAlert">
             <el-table-column label="Product" prop="skuCode" align="center" />
             <el-table-column label="Current Stock" prop="currentStock" align="center" />
             <el-table-column label="PredictedSales(7 days)" prop="predictedSales" align="center" />
@@ -123,7 +123,8 @@ export default {
       salesTrendOption: {
         grid: {
           left: '20px',
-          bottom: '15%'
+          bottom: '15%',
+          top: '5%'
         },
         tooltip: {},
         xAxis: {
@@ -249,5 +250,9 @@ export default {
 <style lang="scss" scoped>
 .el-main {
   padding-top:10px
+}
+.title {
+  font-size: 21px;
+  margin-top:27px;
 }
 </style>

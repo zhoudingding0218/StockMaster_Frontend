@@ -3,48 +3,42 @@
     <div class="app-container">
       <breadcrumb class="breadcrumb" />
       <div class="edit-form">
-        <el-form ref="customerInfo" :model="customerInfo" :rules="rules" label-width="220px">
+        <el-form ref="customerInfo" :model="customerInfo" :rules="rules" label-width="280px">
           <el-row>
-            <el-col :span="10">
-              <el-form-item label="Customer Name: " prop="name">
-                <el-input v-model="customerInfo.name" class="input" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="9">
-              <el-form-item label="Customer Type: " prop="type">
-                <el-select v-model="customerInfo.type" placeholder="">
-                  <el-option
-                    v-for="item in typeOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value"/>
-                </el-select>
-              </el-form-item>
-            </el-col>
+            <el-form-item label="Customer Name: " prop="name">
+              <el-input v-model="customerInfo.name" class="input" />
+            </el-form-item>
           </el-row>
           <el-row>
-            <el-col :span="10">
-              <el-form-item label="Phone Number: " prop="phoneNumber">
-                <el-input v-model="customerInfo.phoneNumber" class="input" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="9">
-              <el-form-item label="Email: " prop="email">
-                <el-input v-model="customerInfo.email" class="input" />
-              </el-form-item>
-            </el-col>
+            <el-form-item label="Customer Type: " prop="type">
+              <el-select v-model="customerInfo.type">
+                <el-option
+                  v-for="item in typeOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"/>
+              </el-select>
+            </el-form-item>
           </el-row>
           <el-row>
-            <el-col :span="10">
-              <el-form-item label="Address: " prop="address">
-                <el-input v-model="customerInfo.address" class="input" />
-              </el-form-item>
-            </el-col>
-            <el-col :span="9">
-              <el-form-item label="PostCode: " prop="postCode">
-                <el-input v-model="customerInfo.postCode" class="input" />
-              </el-form-item>
-            </el-col>
+            <el-form-item label="Phone Number: " prop="phoneNumber">
+              <el-input v-model="customerInfo.phoneNumber" class="input" />
+            </el-form-item>
+          </el-row>
+          <el-row>
+            <el-form-item label="Email: " prop="email">
+              <el-input v-model="customerInfo.email" class="input" />
+            </el-form-item>
+          </el-row>
+          <el-row>
+            <el-form-item label="Address: " prop="address">
+              <el-input v-model="customerInfo.address" class="input" />
+            </el-form-item>
+          </el-row>
+          <el-row>
+            <el-form-item label="PostCode: " prop="postCode">
+              <el-input v-model="customerInfo.postCode" class="input" />
+            </el-form-item>
           </el-row>
           <el-row>
             <el-form-item label="Description: " prop="description">
@@ -54,7 +48,7 @@
           <el-row>
             <el-form-item class="buttonList">
               <el-button @click="$router.push('/customer')">Cancel</el-button>
-              <el-button type="info" style="margin-left: 30px;" @click="save">Save</el-button>
+              <el-button type="info" style="margin-left: 40px;" @click="save">Save</el-button>
             </el-form-item>
           </el-row>
         </el-form>
@@ -63,7 +57,7 @@
     </div>
   </div>
 </template>
-x
+
 <script>
 import Breadcrumb from '@/components/Breadcrumb'
 import { saveCustomer, getCustomerInfo, updateCustomer } from '@/api/customer'
@@ -72,17 +66,17 @@ export default {
   data() {
     return {
       customerInfo: {
-        name: '',
-        type: '',
-        phoneNumber: '',
+        name: null,
+        type: null,
+        phoneNumber: null,
         email: null,
         address: null,
-        postCode: '',
-        description: ''
+        postCode: null,
+        description: null
       },
       rules: {
         name: [{ required: true, message: 'please input the customer name', trigger: 'blur' }],
-        type: [{ required: true, message: 'please choose the customer type', trigger: 'blur' }],
+        type: [{ required: true, message: 'please choose the customer type', trigger: 'change' }],
         phoneNumber: [{ required: true, message: 'please input the phone number', trigger: 'blur' }],
         email: [{ required: true, message: 'please input the email', trigger: 'blur' }],
         address: [{ required: true, message: 'please input the address', trigger: 'blur' }],
@@ -126,7 +120,7 @@ export default {
   height: 100vh;
 }
 .breadcrumb {
-  margin-top:10px;
+  margin-top:25px;
 }
 .edit-form {
   padding: 20px;

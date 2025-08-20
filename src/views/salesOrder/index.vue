@@ -5,7 +5,7 @@
         <h3 class="title">SalesOrder Management</h3>
       </div>
       <div class="el-main">
-        <el-radio-group v-model="queryParams.status" size="medium" @change="search">
+        <el-radio-group v-model="queryParams.status" @change="search">
           <el-radio-button :label="null">All</el-radio-button>
           <el-radio-button label="0">Pending</el-radio-button>
           <el-radio-button label="1">Completed</el-radio-button>
@@ -14,10 +14,10 @@
         <div class="form-container">
           <el-form :inline="true" label-width="90px" :model="queryParams">
             <el-form-item label="OrderId:" label-width="70px">
-              <el-input v-model="queryParams.orderId" size="small" />
+              <el-input v-model="queryParams.orderId" clearable />
             </el-form-item>
             <el-form-item label="Customer:">
-              <el-select v-model="queryParams.customer" placeholder="" clearable size="small" style="width: 150px;">
+              <el-select v-model="queryParams.customer" placeholder="" clearable style="width: 150px;">
                 <el-option
                   v-for="customer in customerList"
                   :key="customer.id"
@@ -29,7 +29,6 @@
               <el-date-picker
                 v-model="orderTime"
                 style="width: 300px;"
-                size="small"
                 type="daterange"
                 range-separator="to"
                 start-placeholder="start"
@@ -39,10 +38,10 @@
                 @change="time" />
             </el-form-item>
             <el-form-item>
-              <el-button type="info" size="small" @click="search">Search</el-button>
+              <el-button type="info" @click="search">Search</el-button>
             </el-form-item>
             <el-form-item>
-              <el-button type="info" size="small" class="add-btn" @click="$router.push('/salesOrder/add')">Add SalesOrder</el-button>
+              <el-button type="info" class="add-btn" @click="$router.push('/salesOrder/add')">Add SalesOrder</el-button>
             </el-form-item>
           </el-form>
         </div>
@@ -56,7 +55,11 @@
           <el-table-column prop="name" label="Customer" align="center" width="120px" />
           <el-table-column prop="quantity" label="Quantity" align="center" width="100px" />
           <el-table-column prop="createTime" label="OrderTime" align="center" />
-          <el-table-column prop="totalAmount" label="Total Amount" align="center" />
+          <el-table-column prop="totalAmount" label="Total Amount" align="center">
+            <template v-slot="{row}" >
+              <span>£ {{ row.totalAmount }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="Operation" align="center">
             <template v-slot="{ row }">
               <template v-if="row.status===0">
@@ -68,9 +71,11 @@
           </el-table-column>
         </el-table>
         <el-pagination
+          v-if="total>queryParams.pageSize"
           class="pageList"
           layout="total,prev, pager, next"
           :total="total"
+          background
           :current-page="queryParams.page"
           :page-size="queryParams.pageSize"
           @current-change="changePage"
@@ -149,15 +154,20 @@ export default {
 .app-container {
   height: 100vh;
 }
-.el-header {
-  margin-top:25px !important;
-}
 .title {
-  margin-bottom: 0;
+  font-size: 21px;
+  margin-bottom: 5px;
+}
+.el-header {
+  margin-top: 38px !important;
 }
 .pageList {
   text-align: center;
   margin-top: 20px;
+  li.active {
+    background-color: lightgray !important;
+    color: black !important;
+  }
 }
 .form-container {
   margin-top: 15px;

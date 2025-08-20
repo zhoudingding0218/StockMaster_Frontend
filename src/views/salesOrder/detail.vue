@@ -19,7 +19,7 @@
           <el-row>
             <el-col :span="10">
               <el-form-item label="Status:" label-width="60px">
-                <span class="text">{{ statusMap[salesOrderDetail.status] }}</span>
+                <el-tag>{{ statusMap[salesOrderDetail.status] }}</el-tag>
               </el-form-item>
             </el-col>
           </el-row>
@@ -31,19 +31,23 @@
             </el-col>
             <el-col :span="8">
               <el-form-item label="Total Amount:">
-                <span class="text">{{ salesOrderDetail.totalAmount }}</span>
+                <span class="text">£ {{ salesOrderDetail.totalAmount }}</span>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-form-item label="Product List: " />
-            <el-table :data="salesOrderDetail.productList" style="width: 80%;">
+            <el-table :data="salesOrderDetail.productList" style="width: 90%;">
               <el-table-column label="Number" prop="productNumber" align="center" />
-              <el-table-column label="Name" prop="name" align="center" />
+              <el-table-column label="Name" prop="name" align="center" width="280px" />
               <el-table-column label="Color" prop="color" align="center" />
               <el-table-column label="Size" prop="size" align="center" />
               <el-table-column label="Quantity" prop="num" align="center" />
-              <el-table-column label="Total Amount" prop="totalAmount" align="center" />
+              <el-table-column label="Total Amount" prop="totalAmount" align="center">
+                <template v-slot="{row}" >
+                  <span>£ {{ row.totalAmount }}</span>
+                </template>
+              </el-table-column>
             </el-table>
           </el-row>
         </el-form>
@@ -52,7 +56,7 @@
     </div>
   </div>
 </template>
-x
+
 <script>
 import Breadcrumb from '@/components/Breadcrumb'
 import { getSalesOrderInfo } from '@/api/salesOrder'
@@ -92,7 +96,7 @@ export default {
   height: 100vh;
 }
 .breadcrumb {
-  margin-top:10px;
+  margin-top:25px;
 }
 .edit-form {
   padding: 20px;

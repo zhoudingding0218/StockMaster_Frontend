@@ -6,16 +6,16 @@
         <div class="form-container">
           <el-form :inline="true" label-width="80px" :model="queryParams" >
             <el-form-item label="Transaction Type:" label-width="130px">
-              <el-select v-model="queryParams.type" size="small" clearable placeholder="">
+              <el-select v-model="queryParams.type" clearable placeholder="">
                 <el-option
                   v-for="type in transactionType"
-                  :key="type.id"
-                  :label="type.value"
-                  :value="type.id"/>
+                  :key="type.relateId"
+                  :label="type.name"
+                  :value="type.relateId"/>
               </el-select>
             </el-form-item>
             <el-form-item label="Operator:">
-              <el-select v-model="queryParams.operator" size="small" clearable placeholder="">
+              <el-select v-model="queryParams.operator" clearable placeholder="">
                 <el-option
                   v-for="type in userList"
                   :key="type.id"
@@ -24,10 +24,10 @@
               </el-select>
             </el-form-item>
             <el-form-item>
-              <el-button type="info" size="small" @click="getInventoryTrasactionList">Search</el-button>
+              <el-button type="info" @click="getInventoryTrasactionList">Search</el-button>
             </el-form-item>
             <el-form-item>
-              <el-button type="info" class="add-btn" size="small" @click="dialogVisible = true">Add</el-button>
+              <el-button type="info" class="add-btn" @click="dialogVisible = true">Add</el-button>
             </el-form-item>
           </el-form>
         </div>
@@ -37,17 +37,15 @@
               {{ row.createTime ? row.createTime.substring(0, 10) : '' }}
             </template>
           </el-table-column>
-          <el-table-column prop="type" label="Transaction Type" align="center">
-            <template v-slot="{ row }">
-              {{ (transactionType.find(item => item.id === row.type) || {}).value || '' }}
-            </template>
-          </el-table-column>
+          <el-table-column prop="name" label="Transaction Type" align="center" />
           <el-table-column prop="stock" label="Stock" align="center" />
           <el-table-column prop="username" label="Operator" align="center" />
           <el-table-column prop="remark" label="Remark" align="center" width="250px"/>
         </el-table>
         <el-pagination
+          v-if="total>queryParams.pageSize"
           class="pageList"
+          background
           layout="total,prev, pager, next"
           :total="total"
           :current-page="queryParams.page"
@@ -72,9 +70,9 @@
                 <el-select v-model="inventoryInfo.type" size="small" placeholder="">
                   <el-option
                     v-for="type in transactionType"
-                    :key="type.id"
-                    :label="type.value"
-                    :value="type.id"/>
+                    :key="type.relateId"
+                    :label="type.name"
+                    :value="type.relateId"/>
                 </el-select>
               </el-form-item>
             </el-col>
@@ -117,6 +115,7 @@
 import Breadcrumb from '@/components/Breadcrumb'
 import { saveInventoryTransaction, getInventoryInfo, getInventoryTrasactionList } from '@/api/inventory'
 import { getUserList } from '@/api/user'
+import { getTransactionTypeList } from '@/api/configuration'
 export default {
   components: { Breadcrumb },
   data() {
@@ -142,20 +141,12 @@ export default {
       },
       rules: {
         number: [{ required: true, message: 'please choose the product number', trigger: 'blur' }],
-        type: [{ required: true, message: 'please choose the transaction type', trigger: 'blur' }],
+        type: [{ required: true, message: 'please choose the transaction type', trigger: 'change' }],
         color: [{ required: true, message: 'please choose the product color', trigger: 'blur' }],
         size: [{ required: true, message: 'please choose the product size', trigger: 'blur' }],
         stock: [{ required: true, message: 'please input the stock', trigger: 'blur' }]
       },
-      transactionType: [
-        { 'id': 0, 'value': 'Purchase Receipt' },
-        { 'id': 1, 'value': 'Return from Customer' },
-        { 'id': 2, 'value': 'Return to Supplier' },
-        { 'id': 3, 'value': 'Scrap' },
-        { 'id': 4, 'value': 'Sales Shipment' },
-        { 'id': 5, 'value': 'Other(Increase)' },
-        { 'id': 6, 'value': 'Other(Decrease)' }
-      ],
+      transactionType: [],
       userList: []
     }
   },
@@ -166,6 +157,7 @@ export default {
     this.getInventoryInfo(id)
     this.getInventoryTrasactionList()
     this.getUserList()
+    this.getTransactionTypeList()
   },
   methods: {
     changePage(newPage) {
@@ -202,6 +194,9 @@ export default {
     async getUserList() {
       const { records } = await getUserList()
       this.userList = records
+    },
+    async getTransactionTypeList() {
+      this.transactionType = await getTransactionTypeList()
     }
   }
 }
@@ -212,7 +207,7 @@ export default {
   height: 100vh;
 }
 .breadcrumb {
-  margin-top:10px;
+  margin-top:25px;
 }
 .el-header {
   margin-top:25px !important;
@@ -228,6 +223,6 @@ export default {
   width: 100%;
 }
 .add-btn {
-  margin-left: 530px;
+  margin-left: 420px;
 }
 </style>

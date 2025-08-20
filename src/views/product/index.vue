@@ -2,21 +2,21 @@
   <div class="container">
     <div class="app-container">
       <div class="el-header">
-        <h3>Product Management</h3>
+        <h3 class="title">Product Management</h3>
       </div>
       <div class="el-main">
         <div class="form-container">
           <el-form :inline="true" label-width="60px" :model="queryParams" >
             <el-form-item label="Name:">
-              <el-input v-model="queryParams.name" style="width: 200px" />
+              <el-input v-model="queryParams.name" style="width: 200px" clearable />
             </el-form-item>
             <el-form-item label="Type:">
               <el-select v-model="queryParams.type" clearable placeholder="">
                 <el-option
                   v-for="type in typeList"
-                  :key="type.label"
-                  :label="type.label"
-                  :value="type.label"/>
+                  :key="type.name"
+                  :label="type.name"
+                  :value="type.name"/>
               </el-select>
             </el-form-item>
             <el-form-item label="Status:">
@@ -32,8 +32,8 @@
           <el-button type="info" class="add-btn" @click="$router.push('/product/detail')">Add</el-button>
         </div>
         <el-table :data="productList">
-          <el-table-column prop="productNumber" label="Number" align="center" width="100" />
-          <el-table-column prop="name" label="Name" align="center" width="100" />
+          <el-table-column prop="productNumber" label="Number" align="center" width="150" />
+          <el-table-column prop="name" label="Name" align="center" width="200" />
           <el-table-column prop="type" label="Type" align="center" width="100" />
           <el-table-column prop="color" label="Color" align="center" width="100" />
           <el-table-column prop="image" label="Image" align="center">
@@ -42,8 +42,12 @@
               <span v-else>暂无图片</span>
             </template>
           </el-table-column>
-          <el-table-column prop="size" label="Size" align="center" width="100" />
-          <el-table-column prop="price" label="Price" align="center" width="150" />
+          <el-table-column prop="size" label="Size" align="center" width="60" />
+          <el-table-column prop="price" label="Price" align="center" width="80">
+            <template v-slot="{row}" >
+              <span>£ {{ row.price }}</span>
+            </template>
+          </el-table-column>
           <el-table-column prop="status" label="Status" align="center" width="150">
             <template v-slot="{ row }">
               <span>{{ row.status==1 ? 'Avaliable': 'Unavailable' }}</span>
@@ -63,8 +67,10 @@
           </el-table-column>
         </el-table>
         <el-pagination
+          v-if="total>queryParams.pageSize"
           class="pageList"
           layout="total,prev, pager, next"
+          background
           :total="total"
           :current-page="queryParams.page"
           :page-size="queryParams.pageSize"
@@ -76,13 +82,14 @@
 </template>
 
 <script>
-import { getProductList, deleteProduct, updateProductStatus, getProductType } from '@/api/product'
+import { getProductList, deleteProduct, updateProductStatus } from '@/api/product'
+import { getProductTypeList } from '@/api/configuration'
 export default {
   data() {
     return {
       queryParams: {
         page: 1,
-        pageSize: 5,
+        pageSize: 4,
         name: null,
         type: null,
         status: null
@@ -120,7 +127,7 @@ export default {
       this.getProductList()
     },
     async getTypeList() {
-      this.typeList = await getProductType()
+      this.typeList = await getProductTypeList()
     }
   }
 }
@@ -130,12 +137,21 @@ export default {
 .app-container {
   min-height: 100vh;
 }
+.title {
+  font-size: 21px;
+  margin-bottom: 5px;
+}
 .el-header {
-  margin-top:25px !important;
+  margin-top: 38px !important;
 }
 .pageList {
   text-align: center;
   margin-top: 20px;
+
+  li.active {
+    background-color: lightgray !important;
+    color: black !important;
+  }
 }
 .form-container {
   display: flex;

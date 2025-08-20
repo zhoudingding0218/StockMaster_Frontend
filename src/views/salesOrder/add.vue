@@ -25,7 +25,7 @@
               @change="get"
             />
             <div class="table">
-              <el-table :data="data" style="width: 100%" size="small">
+              <el-table :data="data" style="width: 100%">
                 <el-table-column prop="number" label="Number" align="center" />
                 <el-table-column prop="color" label="Color" align="center" />
                 <el-table-column prop="size" label="Size" align="center" />
@@ -160,7 +160,7 @@ export default {
   height: 100vh;
 }
 .breadcrumb {
-  margin-top:10px;
+  margin-top:25px;
 }
 .edit-form {
   padding: 20px;

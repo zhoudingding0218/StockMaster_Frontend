@@ -2,7 +2,7 @@
   <div class="login-container">
     <div class="background" />
     <div class="form">
-      <el-card shadow="never" class="login-card">
+      <el-card class="login-card">
         <!--LoginForm-->
         <div class="logo" />
         <el-form ref="form" :model="loginForm" :rules="loginRules">

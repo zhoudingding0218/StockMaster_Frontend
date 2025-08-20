@@ -2,7 +2,6 @@
   <div class="sidebar-logo-container" :class="{'collapse':collapse}">
     <transition name="sidebarLogoFade">
       <router-link key="collapse" class="sidebar-logo-link" to="/">
-        <!-- <img src="@/assets/common/logo.png" class="sidebar-logo"> -->
         <img :src="collapse ? require('@/assets/common/logo-collapse.png') : require('@/assets/common/logo.png')" class="sidebar-logo">
       </router-link>
     </transition>
@@ -20,7 +19,7 @@ export default {
   },
   data() {
     return {
-      title: 'Vue Admin Template',
+      title: 'StockMaster',
       logo: 'https://wpimg.wallstcn.com/69a1c46c-eb1c-4b46-8bd4-e9e686ef5251.png'
     }
   }
@@ -44,14 +43,14 @@ export default {
   line-height: 50px;
   text-align: center;
   overflow: hidden;
-  margin-top: 10px;
+  margin-top: 20px;
 
   & .sidebar-logo-link {
     height: 100%;
     width: 100%;
 
     & .sidebar-logo {
-      width: 140px;
+      width: 160px;
       vertical-align: middle;
       margin-right: 12px;
     }

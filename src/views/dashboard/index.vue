@@ -3,7 +3,7 @@
     <div class="app-container">
       <div class="el-main">
         <el-row>
-          <h3>Today's Overview</h3>
+          <h3 class="title">Today's Overview</h3>
         </el-row>
         <el-row :gutter="12">
           <el-col v-for="(item, index) in overviewStats" :key="index" :span="8">
@@ -36,7 +36,7 @@
         </el-row>
         <el-row style="margin-top: 10px;">
           <h3>Top-Selling Product</h3>
-          <el-table v-if="topSellingTable.length>0" :data="topSellingTable" size="small" style="margin-top:30px">
+          <el-table v-if="topSellingTable.length>0" :data="topSellingTable" style="margin-top:30px">
             <el-table-column prop="rank" label="Rank" align="center" />
             <el-table-column prop="skuCode" label="Product" align="center" />
             <el-table-column prop="sales" label="Sales" align="center" />
@@ -107,8 +107,7 @@ export default {
       this.currentDate = `${year}-${month}-${day}`
     },
     async getOverviewData() {
-      // const res = await getOverviewData(this.currentDate)
-      const res = await getOverviewData('2025-08-02')
+      const res = await getOverviewData(this.currentDate)
       this.overviewStats[0].value = res.orders
       this.overviewStats[1].value = res.sales
       this.overviewStats[2].value = res.lowStockItems
@@ -127,6 +126,10 @@ export default {
 <style lang="scss" scoped>
 .el-main {
   padding-top:10px
+}
+.title {
+  font-size: 21px;
+  margin-top:27px;
 }
 .el-card {
   display: flex;

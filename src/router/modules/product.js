@@ -2,7 +2,7 @@ import layout from '@/layout'
 export default {
   path: '/product',
   component: layout,
-  meta: { title: 'Product', roles: ['admin'] },
+  meta: { title: 'Product', roles: ['admin', 'sales staff'] },
   children: [{
     path: '',
     name: 'product',

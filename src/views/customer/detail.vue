@@ -15,7 +15,7 @@
           <el-descriptions-item v-if="customerInfo.description" label="Description">{{ customerInfo.description }}</el-descriptions-item>
         </el-descriptions>
         <p class="title">Sales Order History</p>
-        <el-table v-if="orderHistory.length>0" :data="orderHistory">
+        <el-table v-if="orderHistory.length>0" :data="orderHistory" @row-click="handleTableClick">
           <el-table-column label="Order Number" prop="id" align="center" />
           <el-table-column label="Order Time" prop="createTime" align="center" />
           <el-table-column label="Quantity" prop="quantity" align="center" />
@@ -26,7 +26,7 @@
             </template>
           </el-table-column>
         </el-table>
-        <el-empty description="No Data" />
+        <el-empty v-else description="No Data" />
       </div>
     </div>
   </div>
@@ -68,6 +68,9 @@ export default {
     },
     async getCustomerOrders(id) {
       this.orderHistory = await getCustomerOrder(id)
+    },
+    handleTableClick(row) {
+      this.$router.push(`/salesOrder/detail/${row.id}`)
     }
   }
 }
@@ -75,7 +78,7 @@ export default {
 
 <style scoped lang="scss">
 .app-container {
-  height: 100vh;
+  min-height: 100vh;
 }
 .title {
   font-size: 16px;

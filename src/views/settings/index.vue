@@ -2,19 +2,19 @@
   <div class="container">
     <div class="app-container">
       <div class="el-header">
-        <h3>User Management</h3>
+        <h3 class="title">User Management</h3>
       </div>
       <div class="el-main">
         <div class="form-container">
           <el-form :inline="true" :model="queryParams" >
             <el-form-item label="User Name:" label-width="100px">
-              <el-input v-model="queryParams.username" style="width: 200px" />
+              <el-input v-model="queryParams.username" size="small" style="width: 200px" />
             </el-form-item>
             <el-form-item>
-              <el-button type="info" @click="getUserList">Search</el-button>
+              <el-button type="info" size="small" @click="getUserList">Search</el-button>
             </el-form-item>
           </el-form>
-          <el-button type="info" class="add-btn" @click="DialogVisible=true,title='Add User'">+Add</el-button>
+          <el-button type="info" class="add-btn" size="small" @click="DialogVisible=true,title='Add User'">+Add</el-button>
         </div>
         <el-table :data="userList">
           <el-table-column prop="username" label="User Name" align="center" width="120px" />
@@ -29,25 +29,84 @@
             <template v-slot="{ row }">
               <el-button size="mini" type="text" @click="DialogVisible=true,title='User Information',getUserInfo(row.id)">View</el-button>
               <el-button size="mini" type="text" @click="DialogVisible=true,title='Update User',getUserInfo(row.id)">Update</el-button>
-              <el-button style="margin-left:10px" size="mini" type="text" @click="handleDelete(row.email)">Delete</el-button>
+              <el-popconfirm
+                title="Are you sure to delete this user? "
+                @confirm="handleDelete(row.email)"
+              >
+                <el-button slot="reference" style="margin-left:10px" type="text" size="mini">Delete</el-button>
+              </el-popconfirm>
             </template>
           </el-table-column>
         </el-table>
         <el-pagination
+          v-if="total>queryParams.pageSize"
           class="pageList"
           layout="total,prev, pager, next"
           :total="total"
+          background=""
           :current-page="queryParams.page"
           :page-size="queryParams.pageSize"
           @current-change="changePage"
         />
-        <h3>Configuration</h3>
+        <h3 class="title" style="margin-top: 30px;margin-bottom: 20px;">Configuration</h3>
         <el-form>
-          <el-form-item label="Stock Alert Receiver:">
-            <el-select />
+          <el-form-item label="Stock Alert Receiver: ">
+            <el-select v-model="receiver" size="small" style="width: 250px;" clearable @focus="getUserEmailList">
+              <el-option
+                v-for="item in userEmailList"
+                :key="item"
+                :label="item"
+                :value="item"/>
+            </el-select>
+            <el-button type="info" style="margin-left:15px" size="small" @click="addConfiguration('receiver')">Add</el-button>
+            <el-table :data="receivers" style="width: 50% ;margin-top:10px" size="mini">
+              <el-table-column prop="username" label="User Name" align="center" />
+              <el-table-column prop="name" label="Email" align="center" />
+              <el-table-column label="Operation" align="center">
+                <template v-slot="{ row }">
+                  <el-popconfirm
+                    title="Are you sure to delete this receiver? "
+                    @confirm="deleteConfiguration('receiver',row.id)"
+                  >
+                    <el-button slot="reference" type="text" size="mini">Delete</el-button>
+                  </el-popconfirm>
+                </template>
+              </el-table-column>
+            </el-table>
           </el-form-item>
-          <el-form-item label="Product Type">
-            <el-select />
+          <el-form-item label="Product Type: ">
+            <el-input v-model="product_type" size="small" clearable class="input" />
+            <el-button type="info" style="margin-left:15px" size="small" @click="addConfiguration('product_type')">Add</el-button>
+            <el-table :data="product_types" style="width:50% ;margin-top:10px" height="250" size="mini">
+              <el-table-column prop="name" label="Name" align="center" />
+              <el-table-column label="Operation" align="center">
+                <template v-slot="{ row }">
+                  <el-popconfirm
+                    title="Are you sure to delete this product type? "
+                    @confirm="deleteConfiguration('product_type',row.id)"
+                  >
+                    <el-button slot="reference" type="text" size="mini">Delete</el-button>
+                  </el-popconfirm>
+                </template>
+              </el-table-column>
+            </el-table>
+          </el-form-item>
+          <el-form-item label="Inventory Transaction Type: ">
+            <el-input v-model="transaction_type" size="small" clearable class="input" />
+            <el-button type="info" style="margin-left:15px" size="small" @click="addConfiguration('transaction_type')">Add</el-button>
+            <el-table :data="transactionTypeList" style="width:50% ;margin-top:10px" height="250" size="mini">
+              <el-table-column prop="name" label="Name" align="center" />
+              <el-table-column label="Operation" align="center">
+                <template v-slot="{ row }">
+                  <el-popconfirm
+                    title="Are you sure to delete this transaction type? "
+                    @confirm="deleteConfiguration('transaction_type',row.id)"
+                  >
+                    <el-button slot="reference" type="text" size="mini">Delete</el-button>
+                  </el-popconfirm>
+                </template>
+              </el-table-column>
+            </el-table>
           </el-form-item>
         </el-form>
       </div>
@@ -87,6 +146,7 @@
 
 <script>
 import { getUserList, getRoleList, getPermissionList, save, getUserInfo, update, deleteUser } from '@/api/user'
+import { getReceiverList, getProductTypeList, getUserEmailList, addConfiguration, deleteConfiguration, getTransactionTypeList } from '@/api/configuration'
 
 export default {
   data() {
@@ -111,12 +171,27 @@ export default {
         role: [{ required: true, message: 'please choose the user role', trigger: 'blur' }]
       },
       title: '',
-      roleList: []
+      roleList: [],
+      receivers: [],
+      product_types: [],
+      userEmailList: [],
+      receiver: null,
+      product_type: null,
+      transaction_type: null,
+      transactionTypeList: [],
+      configurationQuery: {
+        type: null,
+        name: null,
+        relateId: null
+      }
     }
   },
   created() {
     this.getUserList()
     this.getRoleList()
+    this.getReceiverList()
+    this.getProductTypeList()
+    this.getTransactionTypeList()
   },
   methods: {
     changePage(newPage) {
@@ -139,7 +214,7 @@ export default {
       this.DialogVisible = false
     },
     async save() {
-      if (this.title === 'User Information') {
+      if (this.title === 'Add User') {
         await save(this.userInfo)
       } else if (this.title === 'Update User') {
         await update(this.userInfo)
@@ -153,6 +228,48 @@ export default {
     async handleDelete(email) {
       await deleteUser(email)
       this.getUserList()
+    },
+    async getReceiverList() {
+      this.receivers = await getReceiverList()
+    },
+    async getProductTypeList() {
+      this.product_types = await getProductTypeList()
+    },
+    async getTransactionTypeList() {
+      this.transactionTypeList = await getTransactionTypeList()
+    },
+    async getUserEmailList() {
+      this.userEmailList = await getUserEmailList()
+    },
+    async addConfiguration(type) {
+      this.configurationQuery.type = type
+      if (type === 'receiver') {
+        this.configurationQuery.name = this.receiver
+        await addConfiguration(this.configurationQuery)
+        this.getReceiverList()
+        this.receiver = null
+      } else if (type === 'product_type') {
+        this.configurationQuery.name = this.product_type
+        await addConfiguration(this.configurationQuery)
+        this.getProductTypeList()
+        this.product_type = null
+      } else if (type === 'transaction_type') {
+        this.configurationQuery.name = this.transaction_type
+        await addConfiguration(this.configurationQuery)
+        this.getTransactionTypeList()
+        this.transaction_type = null
+      }
+      this.configurationQuery = {}
+    },
+    async deleteConfiguration(type, id) {
+      await deleteConfiguration(id)
+      if (type === 'receiver') {
+        this.getReceiverList()
+      } else if (type === 'product_type') {
+        this.getProductTypeList()
+      } else if (type === 'transaction_type') {
+        this.getTransactionTypeList()
+      }
     }
   }
 }
@@ -163,7 +280,11 @@ export default {
   min-height: 100vh;
 }
 .el-header {
-  margin-top:25px !important;
+  margin-top: 38px !important;
+}
+.title {
+  font-size: 21px;
+  margin-bottom: 5px;
 }
 .pageList {
   text-align: center;

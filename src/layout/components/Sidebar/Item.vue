@@ -37,7 +37,7 @@ export default {
   height: 1em;
 }
 .menu-title {
-  font-size: 15px;
+  font-size: 16px;
   color: rgb(5, 5, 32) !important;
 }
 </style>

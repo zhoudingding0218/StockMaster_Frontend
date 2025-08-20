@@ -2,7 +2,7 @@
   <div class="container">
     <div class="app-container">
       <div class="el-header">
-        <h3>Customer Management</h3>
+        <h3 class="title">Customer Management</h3>
       </div>
       <div class="el-main">
         <div class="form-container">
@@ -34,9 +34,11 @@
           </el-table-column>
         </el-table>
         <el-pagination
+          v-if="total>queryParams.pageSize"
           class="pageList"
           layout="total,prev, pager, next"
           :total="total"
+          background
           :current-page="queryParams.page"
           :page-size="queryParams.pageSize"
           @current-change="changePage"
@@ -82,16 +84,24 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .app-container {
-  height: 100vh;
+  min-height: 100vh;
 }
 .el-header {
-  margin-top:25px !important;
+  margin-top:38px !important;
+  .title {
+    font-size: 21px;
+  }
 }
 .pageList {
   text-align: center;
   margin-top: 20px;
+
+  li.active {
+    background-color: lightgray !important;
+    color: black !important;
+  }
 }
 .form-container {
   display: flex;
