@@ -3,20 +3,14 @@ import nprogress from 'nprogress'
 import 'nprogress/nprogress.css'
 import store from '@/store'
 
-/**
- *前置守卫
- *
-*/
-
 const whiteList = ['/login', '/404','/resetPassword']
 router.beforeEach(async(to, from, next) => {
   nprogress.start()
   if (store.getters.token) {
-    // 存在token
+    // if token exists
     if (to.path === '/login') {
-      // 跳转到主页
-      next('/') // 中转到主页
-      // next（地址）并没有执行后置守卫
+      // to dashboard
+      next('/')
       nprogress.done()
     } else {
       let role = store.state.user.role
@@ -35,19 +29,16 @@ router.beforeEach(async(to, from, next) => {
       next()
     }
   } else {
-    // 没有token
+    // if token not exists
     if (whiteList.includes(to.path)) {
       next()
     } else {
-      next('/login') // 中转到登录页
+      next('/login') // to login page
       nprogress.done()
     }
   }
 })
 
-/** *
- * 后置守卫
- * **/
 router.afterEach(() => {
   nprogress.done()
 })

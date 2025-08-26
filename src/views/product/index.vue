@@ -39,7 +39,7 @@
           <el-table-column prop="image" label="Image" align="center">
             <template v-slot="{ row }">
               <img v-if="row.image" :src="row.image" style="max-width: 100px; max-height: 100px;">
-              <span v-else>暂无图片</span>
+              <span v-else>No image</span>
             </template>
           </el-table-column>
           <el-table-column prop="size" label="Size" align="center" width="60" />
