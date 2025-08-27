@@ -29,7 +29,7 @@ service.interceptors.response.use((response) => {
   }
 }, async(error) => {
   if (error.response.status === 401) {
-    Message({ type: 'warning', message: 'token超时了' })
+    Message({ type: 'warning', message: 'token timeout' })
     await store.dispatch('user/logout')
     router.push('/login')
     return Promise.reject(error)

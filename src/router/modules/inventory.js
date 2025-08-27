@@ -9,8 +9,7 @@ export default {
     component: () => import('@/views/inventory'),
     meta: {
       title: 'Inventory',
-      icon: 'table',
-      roles: ['admin']
+      icon: 'table'
     }
   }, {
     path: 'history/:id?',

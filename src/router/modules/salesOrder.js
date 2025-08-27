@@ -9,8 +9,7 @@ export default {
     component: () => import('@/views/salesOrder'),
     meta: {
       title: 'SalesOrder',
-      icon: 'shopping',
-      roles: ['admin']
+      icon: 'shopping'
     }
   }, {
     path: 'add',

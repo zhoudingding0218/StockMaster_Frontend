@@ -9,8 +9,7 @@ export default {
     component: () => import('@/views/settings'),
     meta: {
       title: 'Settings',
-      icon: 'setting',
-      roles: ['admin']
+      icon: 'setting'
     }
   }]
 }

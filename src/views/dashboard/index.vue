@@ -2,6 +2,7 @@
   <div class="container">
     <div class="app-container">
       <div class="el-main">
+        <navbar />
         <el-row>
           <h3 class="title">Today's Overview</h3>
         </el-row>
@@ -49,10 +50,11 @@
 </template>
 
 <script>
+import Navbar from '@/layout/components/Navbar.vue'
 import Echart from '@/components/Echart'
 import { getOverviewData } from '@/api/dataAnalytics'
 export default {
-  components: { Echart },
+  components: { Echart, Navbar },
   data() {
     return {
       overviewStats: [

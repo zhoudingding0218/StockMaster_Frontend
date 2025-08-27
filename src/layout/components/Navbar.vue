@@ -1,16 +1,17 @@
 <template>
   <div class="navbar">
-    <hamburger :is-active="sidebar.opened" class="hamburger-container" @toggleClick="toggleSideBar" />
-    <breadcrumb class="breadcrumb-container" />
+    <!-- <hamburger :is-active="sidebar.opened" class="hamburger-container" @toggleClick="toggleSideBar" /> -->
+    <!-- <breadcrumb class="breadcrumb-container" /> -->
+    <h2 class="breadcrumb-container">Hello, {{ userName }}</h2>
     <div class="right-menu">
       <el-dropdown class="avatar-container" trigger="click">
         <div class="avatar-wrapper">
           <i class="el-icon-user-solid" ></i>
         </div>
         <el-dropdown-menu slot="dropdown" class="user-dropdown">
-          <a target="_blank" @click.prevent="updatePassword">
+          <!-- <a target="_blank" @click.prevent="updatePassword">
             <el-dropdown-item>updatePassword</el-dropdown-item>
-          </a>
+          </a> -->
           <el-dropdown-item @click.native="logout">
             <span style="display:block;">Logout</span>
           </el-dropdown-item>
@@ -38,7 +39,7 @@
 import { mapGetters } from 'vuex'
 import Breadcrumb from '@/components/Breadcrumb'
 import Hamburger from '@/components/Hamburger'
-import { updatePassword } from '@/api/user'
+import { updatePassword, getUserName } from '@/api/user'
 
 export default {
   components: {
@@ -65,7 +66,8 @@ export default {
             }
           }
         }]
-      }
+      },
+      userName: null
     }
   },
   computed: {
@@ -74,6 +76,9 @@ export default {
       'avatar',
       'name'
     ])
+  },
+  created() {
+    this.getUserName()
   },
   methods: {
     updatePassword() {
@@ -98,6 +103,10 @@ export default {
     btnCancel() {
       this.$refs.passForm.resetFields()
       this.showDialog = false
+    },
+    async getUserName() {
+      const result = await getUserName()
+      this.userName = result
     }
   }
 }
@@ -108,8 +117,8 @@ export default {
   height: 50px;
   overflow: hidden;
   position: relative;
-  background: #eaebec;
-  box-shadow: 0 1px 4px rgba(0,21,41,.08);
+  background: #f5f6f8;
+  // box-shadow: 0 1px 4px rgba(0,21,41,.08);
 
   .hamburger-container {
     line-height: 46px;
@@ -126,6 +135,8 @@ export default {
 
   .breadcrumb-container {
     float: left;
+    // margin-left: 10px;
+    margin-top: 15px;
   }
 
   .right-menu {

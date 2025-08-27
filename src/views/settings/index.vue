@@ -206,6 +206,7 @@ export default {
       this.roleList = await getRoleList()
     },
     async getPermissionList(id) {
+      this.userInfo.permission = {}
       const res = await getPermissionList(this.userInfo.role)
       this.userInfo.permission = res
     },

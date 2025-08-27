@@ -9,8 +9,7 @@ export default {
     component: () => import('@/views/product'),
     meta: {
       title: 'Product',
-      icon: 'theme',
-      roles: ['admin']
+      icon: 'theme'
     }
   }, {
     path: 'detail/:id?',

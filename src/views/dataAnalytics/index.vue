@@ -73,7 +73,7 @@
                 v-model="salesForecastQuery.forecastBy"
                 :props="props"
                 clearable
-                style="width: 250px;"
+                style="width: 300px;"
                 placeholder="Please choose the product"
                 @change="get" />
             </el-form-item>

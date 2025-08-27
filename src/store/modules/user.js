@@ -18,6 +18,9 @@ const mutations = {
   },
   setUserRole(state, roleName) {
     state.role = roleName
+  },
+  setUserName(state, userName) {
+    state.userName = userName
   }
 }
 

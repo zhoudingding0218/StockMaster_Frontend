@@ -70,3 +70,9 @@ export function getRole() {
     url: '/user/role'
   })
 }
+
+export function getUserName() {
+  return request({
+    url: '/user/username'
+  })
+}

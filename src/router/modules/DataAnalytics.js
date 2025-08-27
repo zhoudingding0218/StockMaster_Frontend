@@ -9,8 +9,7 @@ export default {
     component: () => import('@/views/dataAnalytics'),
     meta: {
       title: 'DataAnalytics',
-      icon: 'chart',
-      roles: ['admin']
+      icon: 'chart'
     }
   }]
 }

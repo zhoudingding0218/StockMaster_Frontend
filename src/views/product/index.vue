@@ -59,7 +59,7 @@
               <el-button size="mini" type="text" @click="updateStatus(row.status,row.id)">{{ row.status==1 ? 'Unpublish': 'Publish' }}</el-button>
               <el-popconfirm
                 title="Are you sure to delete this product? "
-                @onConfirm="handleDelete(row.id)"
+                @confirm="handleDelete(row.id)"
               >
                 <el-button slot="reference" style="margin-left:10px" size="mini" type="text">Delete</el-button>
               </el-popconfirm>
@@ -115,7 +115,7 @@ export default {
     },
     async handleDelete(id) {
       await deleteProduct(id)
-      this.$message.success('删除成功')
+      this.$message.success('delete successfully')
       this.getProductList()
     },
     async updateStatus(status, id) {
