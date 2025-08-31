@@ -3,7 +3,7 @@ import store from '@/store'
 import { Message } from 'element-ui'
 import router from '@/router'
 const service = axios.create({
-  baseURL: "http://localhost:8080", // 基础地址
+  baseURL: "http://localhost:8080", // backend address
   timeout: 1000000
 })
 // request

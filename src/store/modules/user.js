@@ -1,18 +1,18 @@
 import { getToken, setToken, removeToken } from '@/utils/auth'
 import { login, getRole } from '@/api/user'
 const state = {
-  token: getToken(), // 从缓存中读取初始值
-  role: '' // 存储用户roleName
+  token: getToken(), // get token from localStorage
+  role: '' // store user role
 }
 
 const mutations = {
   setToken(state, token) {
     state.token = token
-    // 同步到缓存
+    // Synchronize to cache
     setToken(token)
   },
   removeToken(state) {
-    // 删除Vuex的token
+    // Delete Vuex's token
     state.token = null
     removeToken()
   },
@@ -25,25 +25,25 @@ const mutations = {
 }
 
 const actions = {
-  // context上下文，传入参数
+  // login
   async login(context, data) {
     const result = await login(data)
     context.commit('setToken', result.token)
   },
-  // 获取用户的role
+  // get user role
   async getRole(context) {
     const result = await getRole()
     context.commit('setUserRole', result)
   },
-  // 退出登录的action
+  // logout
   logout(context) {
-    context.commit('removeToken') // 删除token
+    context.commit('removeToken') // delete token
     context.commit('setUserRole', '')
   }
 }
 
 export default {
-  namespaced: true, // 开启命名空间
+  namespaced: true,
   state,
   mutations,
   actions
