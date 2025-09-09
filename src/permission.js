@@ -3,7 +3,7 @@ import nprogress from 'nprogress'
 import 'nprogress/nprogress.css'
 import store from '@/store'
 
-const whiteList = ['/login', '/404','/resetPassword']
+const whiteList = ['/login', '/404', '/resetPassword']
 router.beforeEach(async(to, from, next) => {
   nprogress.start()
   if (store.getters.token) {
@@ -16,7 +16,7 @@ router.beforeEach(async(to, from, next) => {
       let role = store.state.user.role
       if (!role) {
         try {
-          await store.dispatch('user/getRole')
+          await store.dispatch('user/getUserInfo', store.state.user.id)
           role = store.state.user.role
           const accessRoutes = await store.dispatch('permission/generateRoutes', role)
           router.addRoutes(accessRoutes)

@@ -49,7 +49,7 @@
 </template>
 
 <script>
-import { getCustomerList, deleteCustomer } from '@/api/customer'
+import { getCustomerList } from '@/api/customer'
 export default {
   data() {
     return {
@@ -74,11 +74,6 @@ export default {
     changePage(newPage) {
       this.queryParams.page = newPage
       this.getProductList()
-    },
-    async handleDelete(id) {
-      await deleteCustomer(id)
-      this.$message.success('删除成功')
-      this.getCustomerList()
     }
   }
 }

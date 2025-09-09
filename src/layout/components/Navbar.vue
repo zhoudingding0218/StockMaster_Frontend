@@ -1,7 +1,6 @@
 <template>
   <div class="navbar">
     <!-- <hamburger :is-active="sidebar.opened" class="hamburger-container" @toggleClick="toggleSideBar" /> -->
-    <!-- <breadcrumb class="breadcrumb-container" /> -->
     <h2 class="breadcrumb-container">Hello, {{ userName }}</h2>
     <div class="right-menu">
       <el-dropdown class="avatar-container" trigger="click">
@@ -37,13 +36,12 @@
 
 <script>
 import { mapGetters } from 'vuex'
-import Breadcrumb from '@/components/Breadcrumb'
 import Hamburger from '@/components/Hamburger'
-import { updatePassword, getUserName } from '@/api/user'
+import { updatePassword } from '@/api/user'
+import store from '@/store'
 
 export default {
   components: {
-    Breadcrumb,
     Hamburger
   },
   data() {
@@ -104,9 +102,8 @@ export default {
       this.$refs.passForm.resetFields()
       this.showDialog = false
     },
-    async getUserName() {
-      const result = await getUserName()
-      this.userName = result
+    getUserName() {
+      this.userName = store.state.user.userName
     }
   }
 }

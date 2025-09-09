@@ -51,12 +51,12 @@
         <h3 class="title" style="margin-top: 30px;margin-bottom: 20px;">Configuration</h3>
         <el-form>
           <el-form-item label="Stock Alert Receiver: ">
-            <el-select v-model="receiver" size="small" style="width: 250px;" clearable @focus="getUserEmailList">
+            <el-select v-model="receiver" size="small" style="width: 250px;" clearable>
               <el-option
-                v-for="item in userEmailList"
-                :key="item"
-                :label="item"
-                :value="item"/>
+                v-for="item in userList"
+                :key="item.email"
+                :label="item.email"
+                :value="item.email"/>
             </el-select>
             <el-button type="info" style="margin-left:15px" size="small" @click="addConfiguration('receiver')">Add</el-button>
             <el-table :data="receivers" style="width: 50% ;margin-top:10px" size="mini">
@@ -146,7 +146,7 @@
 
 <script>
 import { getUserList, getRoleList, getPermissionList, save, getUserInfo, update, deleteUser } from '@/api/user'
-import { getReceiverList, getProductTypeList, getUserEmailList, addConfiguration, deleteConfiguration, getTransactionTypeList } from '@/api/configuration'
+import { getReceiverList, getConfigurationList, addConfiguration, deleteConfiguration } from '@/api/configuration'
 
 export default {
   data() {
@@ -174,7 +174,6 @@ export default {
       roleList: [],
       receivers: [],
       product_types: [],
-      userEmailList: [],
       receiver: null,
       product_type: null,
       transaction_type: null,
@@ -234,13 +233,10 @@ export default {
       this.receivers = await getReceiverList()
     },
     async getProductTypeList() {
-      this.product_types = await getProductTypeList()
+      this.product_types = await getConfigurationList('product_type')
     },
     async getTransactionTypeList() {
-      this.transactionTypeList = await getTransactionTypeList()
-    },
-    async getUserEmailList() {
-      this.userEmailList = await getUserEmailList()
+      this.transactionTypeList = await getConfigurationList('transaction_type')
     },
     async addConfiguration(type) {
       this.configurationQuery.type = type

@@ -1,26 +1,27 @@
 import { getToken, setToken, removeToken } from '@/utils/auth'
-import { login, getRole } from '@/api/user'
+import { login, getUserInfo } from '@/api/user'
 const state = {
   token: getToken(), // get token from localStorage
-  role: '' // store user role
+  role: '', // store user role
+  userName: '',
+  id: null
 }
 
 const mutations = {
-  setToken(state, token) {
-    state.token = token
+  setToken(state, result) {
+    state.token = result.token
+    state.id = result.id
     // Synchronize to cache
-    setToken(token)
+    setToken(result.token)
   },
   removeToken(state) {
     // Delete Vuex's token
     state.token = null
     removeToken()
   },
-  setUserRole(state, roleName) {
-    state.role = roleName
-  },
-  setUserName(state, userName) {
-    state.userName = userName
+  setUserInfo(state, user) {
+    state.role = user.role
+    state.userName = user.username
   }
 }
 
@@ -28,17 +29,17 @@ const actions = {
   // login
   async login(context, data) {
     const result = await login(data)
-    context.commit('setToken', result.token)
+    context.commit('setToken', result)
   },
-  // get user role
-  async getRole(context) {
-    const result = await getRole()
-    context.commit('setUserRole', result)
+  // get user info
+  async getUserInfo(context, id) {
+    const result = await getUserInfo(id)
+    context.commit('setUserInfo', result)
   },
   // logout
   logout(context) {
     context.commit('removeToken') // delete token
-    context.commit('setUserRole', '')
+    context.commit('setUserInfo', '')
   }
 }
 

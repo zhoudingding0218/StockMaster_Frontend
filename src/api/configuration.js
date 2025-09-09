@@ -6,15 +6,9 @@ export function getReceiverList() {
   })
 }
 
-export function getProductTypeList() {
+export function getConfigurationList(type) {
   return request({
-    url: '/configuration/productType'
-  })
-}
-
-export function getTransactionTypeList() {
-  return request({
-    url: '/configuration/transactionType'
+    url: `/configuration/list/${type}`
   })
 }
 

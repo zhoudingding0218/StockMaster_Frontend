@@ -29,7 +29,6 @@ module.exports = {
         target: 'http://localhost:8080/'
       }
     }
-    // before: require('./mock/mock-server.js')
   },
   configureWebpack: {
     name: name,
