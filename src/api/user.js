@@ -10,7 +10,7 @@ export function login(data) {
 
 export function updatePassword(data) {
   return request({
-    url: '/user/updatePassword',
+    url: '/user/resetPassword',
     method: 'put',
     data
   })

@@ -10,7 +10,7 @@
             <el-input v-model="loginForm.email" />
           </el-form-item>
           <el-form-item label="New Password" prop="newPassword" style="margin-bottom: 5px;">
-            <el-input v-model="loginForm.newPassword" show-password />
+            <el-input v-model="loginForm.password" show-password />
           </el-form-item>
           <el-form-item label="Confirm Password" prop="confirmPassword">
             <el-input v-model="loginForm.confirmPassword" show-password />
@@ -32,7 +32,7 @@ export default {
     return {
       loginForm: {
         email: '',
-        newPassword: '',
+        password: '',
         confirmPassword: ''
       },
       loginRules: {
@@ -40,7 +40,7 @@ export default {
           required: true,
           message: 'Please input Email address'
         }],
-        newPassword: [{
+        password: [{
           required: true,
           message: 'Please input password'
         }],
@@ -56,6 +56,7 @@ export default {
       this.$refs.form.validate(async(isOK) => {
         if (isOK) {
           await updatePassword(this.loginForm)
+          this.$message.success('reset password successfully')
           this.$router.push('/login')
         }
       })
